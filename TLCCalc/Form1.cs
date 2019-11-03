@@ -13,7 +13,7 @@ namespace TLCCalc
 {
     public partial class Form1 : Form
     {
-        dataForm f;
+        DataForm2 f;
         public Form1()
         {
             InitializeComponent();
@@ -27,7 +27,7 @@ namespace TLCCalc
 
         private void button1_Click(object sender, EventArgs e)
         {
-            f = new dataForm();
+            f = new DataForm2();
             f.createProjectFromStrip();
             f.Show();
         }
