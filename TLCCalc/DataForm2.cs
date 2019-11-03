@@ -12,7 +12,36 @@ namespace TLCCalc
 {
     public partial class DataForm2 : Form
     {
+ 
+        public Point real2Img(Point input)
+        {
+            int scaleFactor = Math.Min(stripImage.Width / stripImage.Image.Width,
+                                         stripImage.Height / stripImage.Image.Height);
+            Point origin = stripImage.Location;
+            return new Point((input.X - origin.X) * scaleFactor, (input.Y - origin.Y) * scaleFactor);
+        }
+       // public Point img2Real
+       /*
+        Boolean selectingAOI = false;
+        public Rectangle AOI
 
+        {
+            get
+            {
+                if (selectingAOI)
+                {
+                    Point basis = stripImage.Location;
+                    
+                    return new Rectangle(0,0,)
+                }
+                return activeStrip().area.aoi;
+            }
+            set
+            {
+
+            }
+        }
+        */
         public DataForm2()
         {
             InitializeComponent();
@@ -66,6 +95,7 @@ namespace TLCCalc
 
             TLCStrip strip = activeStrip();
             stripImage.Image = strip.image;
+            stripImage.Update();
             updateGraph();
 
         }
@@ -95,5 +125,22 @@ namespace TLCCalc
             update();
         }
 
+        private void stripImage_Paint(object sender, PaintEventArgs e)
+        {
+
+        }
+
+        private void toolStripButton1_Click(object sender, EventArgs e)
+        {
+            using (FastPixelRef rf = new FastPixelRef(activeStrip().image))
+            {
+                for (int x = 0; x < rf.bytes; x++)
+                {
+                    rf.pixels[x] = (byte)((rf.pixels[x] + 5) % 255);
+                }
+            }
+            activeStrip().update();
+            update();
+         }
     }
 }

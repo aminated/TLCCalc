@@ -76,7 +76,7 @@ namespace TLCCalc
       RIGHT
 
     };
-    // Class for getting and setting image pixels. 
+    // Direct-access handle for getting and setting image pixels quickly. 
     public class FastPixelRef : IDisposable
     {
          
@@ -105,6 +105,24 @@ namespace TLCCalc
             System.Runtime.InteropServices.Marshal.Copy(ptr, pixels, 0, bytes);
 
         }
+        public FastPixelRef(Bitmap img, Rectangle rect)
+        {
+            image = img;
+            bmpData =
+                image.LockBits(rect, System.Drawing.Imaging.ImageLockMode.ReadWrite,
+                image.PixelFormat);
+
+            // Get the address of the first line.
+            IntPtr ptr = bmpData.Scan0;
+
+            // Declare an array to hold the bytes of the bitmap.
+            bytes = 3 * rect.Width * rect.Height;
+            pixels = new byte[bytes];
+
+            // Copy the RGB values into the array.
+            System.Runtime.InteropServices.Marshal.Copy(ptr, pixels, 0, bytes);
+
+        }
         public void Dispose()
         {
             // Copy the RGB values back to the bitmap
@@ -122,11 +140,13 @@ namespace TLCCalc
         int width, height;
         byte[] pixels;
         ColorMetric metric;
+        public Rectangle aoi;
         public TLCAoi(Bitmap img)
         {
             image = img;
             width = img.Width;
             height = img.Height;
+            aoi = new Rectangle(0, 0, img.Width, img.Height);
             using (FastPixelRef pxlRef = new FastPixelRef(image))
             {
                 pixels = new byte[pxlRef.bytes];
@@ -135,7 +155,21 @@ namespace TLCCalc
             }
             metric = new BrightnessMetric();
         }
-         Color getColor(int x, int y)
+        public TLCAoi(Bitmap img, Rectangle aoi)
+        {
+            image = img;
+            width = aoi.Width ;
+            height = aoi.Height ;
+
+            using (FastPixelRef pxlRef = new FastPixelRef(image, aoi))
+            {
+                pixels = new byte[pxlRef.bytes];
+                pxlRef.pixels.CopyTo(pixels, 0);
+
+            }
+            metric = new BrightnessMetric();
+        }
+        Color getColor(int x, int y)
         {
             int offset = (y*width + x) * 3;
             return Color.FromArgb(pixels[offset],
@@ -146,8 +180,8 @@ namespace TLCCalc
         }
         public float[] getSpectrum()
         {
-            float[] output = new float[image.Width];
-            for(int x = 0; x < image.Width; x++)
+            float[] output = new float[width];
+            for(int x = 0; x < width; x++)
             {
                 output[x] = getIntegralValue(x);
             }
@@ -156,10 +190,10 @@ namespace TLCCalc
         }
         public float getIntegralValue(int offset)
         {
-            Debug.Assert(offset < image.Width);
+            Debug.Assert(offset < width);
             float sum = 0;
-            float denom = image.Height;
-            for(int y = 0; y < image.Height; y++)
+            float denom = height;
+            for(int y = 0; y < height; y++)
             {
                 sum += metric.measure(getColor(offset, y)) / denom;
             }
@@ -179,6 +213,11 @@ namespace TLCCalc
         public TLCAoi area;
 
         Rectangle aoi;
+        public void update()
+        {
+            area = new TLCAoi(this.image);
+
+        }
         public TLCStrip(String fileName)
         {
             this.name = Path.GetFileNameWithoutExtension(fileName);

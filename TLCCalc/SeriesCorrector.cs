@@ -46,6 +46,7 @@ namespace TLCCalc
     {
         public float[] correct(float [] input)
         {
+
             float low = 999999999;
             float high = -999999999;
             foreach(float num in input)
