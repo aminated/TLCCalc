@@ -7,11 +7,12 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-
+using System.Windows.Forms.DataVisualization.Charting;
 namespace TLCCalc
 {
     public partial class DataForm2 : Form
     {
+
         public DataForm2()
         {
             InitializeComponent();
@@ -46,12 +47,26 @@ namespace TLCCalc
             TLCStrip strip = Project.stripsByName[name];
             return strip;
         }
+        public void updateGraph()
+        {
+            float[] spectrum = activeStrip().area.getSpectrum();
+            chart1.Series.Clear();
+            Series s = new Series("Spectrum");
+            s.ChartType = SeriesChartType.FastLine;
+            float numPoints = spectrum.Length;
+            for (int x = 0; x < numPoints; x++) {
+                s.Points.AddXY(x / numPoints, spectrum[x]);
+            }
+            chart1.Series.Add(s);
+            chart1.Update();
+        }
         public void update()
         {
             Text = Project.name;
 
             TLCStrip strip = activeStrip();
             stripImage.Image = strip.image;
+            updateGraph();
 
         }
 

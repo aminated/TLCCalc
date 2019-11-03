@@ -125,12 +125,15 @@ namespace TLCCalc
         public TLCAoi(Bitmap img)
         {
             image = img;
+            width = img.Width;
+            height = img.Height;
             using (FastPixelRef pxlRef = new FastPixelRef(image))
             {
                 pixels = new byte[pxlRef.bytes];
                 pxlRef.pixels.CopyTo(pixels, 0);
 
             }
+            metric = new BrightnessMetric();
         }
          Color getColor(int x, int y)
         {
@@ -173,7 +176,7 @@ namespace TLCCalc
         public String name { get; set; }
         public String fileName { get; private set; }
         public Bitmap image { get; private set; }
-        protected TLCAoi area;
+        public TLCAoi area;
 
         Rectangle aoi;
         public TLCStrip(String fileName)
