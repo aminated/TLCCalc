@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-
+using MathNet.Numerics.IntegralTransforms;
 namespace TLCCalc
 {   
     interface SeriesCorrector
@@ -63,5 +63,15 @@ namespace TLCCalc
 
         }
     }
-    
+    /*
+    public class FourierCorrector : SeriesCorrector
+    {
+        float maxFreqs, minFreqs;
+        FourierCorrector(float max_freqs, float min_freqs = 0)
+        {
+            maxFreqs = max_freqs;
+            minFreqs = min_freqs;
+        }
+    }
+    */
 }
