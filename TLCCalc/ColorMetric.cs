@@ -18,7 +18,20 @@ namespace TLCCalc
     {
         public float measure(Color c)
         {
-            return c.GetBrightness();
+           return 1 - c.GetBrightness();
         }
     }
+    /*
+    class ColorDistanceMetric : ColorMetric
+    {
+        public ColorDistanceMetric(TLCAoi img)
+        {
+            for(x=0;x<img.)
+        }
+        public float measure(Color c)
+        {
+
+        }
+    }
+    */
 }
