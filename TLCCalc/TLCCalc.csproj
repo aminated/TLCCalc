@@ -55,6 +55,7 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Interpolator.cs" />
     <Compile Include="PeakDetector.cs" />
     <Compile Include="SeriesCorrector.cs" />
     <Compile Include="ColorMetric.cs" />

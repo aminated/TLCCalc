@@ -3,7 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-
+using System.Diagnostics;
+using Interpolation;
 namespace TLCCalc
 {
     public class Pt
@@ -14,8 +15,21 @@ namespace TLCCalc
             location = loc;
         }
     }
+    // Grades Peak objects by the stage of processing they are in. 
+    // Defined: peak location has been determined.
+    // PromFound: peak prominence has been evaluated.
+    // EdgeFound: Basic dividing edge between peaks found
+    // EdgeRefined: Edge has been limited to where it touches or approaches baseline. 
+    public enum Stage
+    {
+        Defined,
+        PromFound,
+        EdgeFound,
+        EdgeRefined
+    };
     public class Peak : Pt
     {
+        public Stage st;
         public double prominence;
         public int isolation = 1;
         public int left;
@@ -23,7 +37,7 @@ namespace TLCCalc
         public Peak parent = null;
         public Peak(int loc): base(loc)
         {
-            
+            st = Stage.Defined;
             prominence = 0;
             left = loc-1;
             right = loc+1;
@@ -31,31 +45,71 @@ namespace TLCCalc
         }
         public Peak(Pt point) : base(point.location)
         {
-
+            st = Stage.Defined;
             prominence = 0;
             left = location - 1;
             right = location + 1;
             parent = null;
         }
     }
+    // A Baseline is a curve defined by a set of low points. 
+    // Currently, it interpolates between the points using a cubic spline. 
     public class Baseline
     {
         public double[] spec;
-        public List<Peak> lowPoints;
+        public SortedList<int, Pt> lowPoints;
+        protected SplineInterpolator interpolator;
+        private void buildInterpolator()
+        {
+            if(lowPoints.Count < 2)
+            {
+                throw new Exception("Not enough points to initialize spline");
+            }
+            Dictionary<double, double> points = new Dictionary<double, double>();
+            foreach(KeyValuePair<int, Pt> pair in lowPoints)
+            {
+                points.Add(pair.Key, spec[pair.Key]);
+            }
+            interpolator = new SplineInterpolator(points);
+        }
         public Baseline(double[] spec)
         {
             this.spec = spec;
+            lowPoints = new SortedList<int, Pt>();
+        }
+        public void addPoint(Pt point)
+        {
+            lowPoints.Add(point.location, point);
+            if(lowPoints.Count > 2)
+            {
+                buildInterpolator();
+            }
+        }
+
+        public double at(int x)
+        {
+            return interpolator.GetValue(x);
         }
     }
-    class PeakDetector
+    public class PeakDetector
     {
         public List<Peak> peaks;
+        public List<Peak> lowPoints;
+        public List<Peak> lowKeypoints;
+        public List<Peak> keyPeaks;
         public SortedList<double, Peak> peaksByHeight = new SortedList<double, Peak>();
         public SortedList<double, Peak> peaksByProminence = new SortedList<double, Peak>();
-
+        public SortedList<double, Peak> lowByProminence = new SortedList<double, Peak>();
+        public SortedList<double, Peak> lowByIsolation = new SortedList<double, Peak>();
+        
+        public int lowPointThreshold = 4;
+        public int peakNumThreshold = 4;
+        public double peakProminenceThreshold = 100.0;
         public double[] spec;
-        public double baseline;
+        public Baseline baseline;
 
+        public int leftBound = 0;
+        public int rightBound;
         int getDividingMin(Pt a, Pt b)
         {
                 Pt left = a.location < b.location ? a : b;
@@ -115,6 +169,7 @@ namespace TLCCalc
         // Determine peak prominence.
         public void detPeak(Peak p, bool positive = true)
         {
+            Debug.Assert(p.st == Stage.Defined);
             int mLeft = 1;
             int mRight = 1;
             int left = p.location , right = p.location;
@@ -122,7 +177,7 @@ namespace TLCCalc
             bool edgeLeft = false;
             bool stopRight = false;
             bool edgeRight = false;
-            while(!(stopLeft || stopRight))
+            while(!(stopLeft && stopRight))
             {
                 left = p.location - mLeft;
                 edgeLeft = left == 0;
@@ -139,38 +194,178 @@ namespace TLCCalc
                     stopLeft = spec[left] <= spec[p.location] || edgeLeft;
                     stopRight = spec[right] <= spec[p.location] || edgeRight;
                 }
+                
                 if(left > 0 && !stopLeft) { mLeft += 1; }
-                if(right < spec.Length-1 ) { mRight += 1; }
+                if(right < spec.Length-1 && !stopRight ) { mRight += 1; }
                 if(left == 0 && right == spec.Length - 1)
                 {
                     break;
                 }
             }
+            double lVal = spec[left];
+            double rVal = spec[right];
             if (stopLeft)
             {
                 p.isolation = mLeft;
-                p.prominence = positive ? getDividingMin(p, new Pt(left)) :
-                    getDividingMax(p, new Pt(left));
+                p.prominence = positive ? (spec[p.location] - spec[getDividingMin(p, new Pt(left))]) :
+                    (spec[getDividingMax(p, new Pt(left))] - spec[p.location]);
             }
             if (stopRight)
             {
                 p.isolation = mRight;
-                p.prominence = positive ? getDividingMin(p, new Pt(right)) :
-                    getDividingMax(p, new Pt(right));
+                p.prominence = positive ? (spec[p.location] - spec[getDividingMin(p, new Pt(left))]) :
+                    (spec[getDividingMax(p, new Pt(left))] - spec[p.location]);
             }
+            if (positive) {
+                peaksByProminence.Add(p.prominence, p);
+            }
+            else
+            {
+                lowByIsolation.Add(p.isolation, p);
+                lowByProminence.Add(p.prominence, p);
+            }
+            p.st = Stage.PromFound;
 
             
         }
 
+        public void getBoundary(Peak p, bool positive = true)
+        {
+            Debug.Assert(p.st == Stage.PromFound);
+            int mLeft = 1;
+            int mRight = 1;
+            int left = p.location, right = p.location;
+            bool stopLeft = false;
+            bool edgeLeft = false;
+            bool stopRight = false;
+            bool edgeRight = false;
+            while (!(stopLeft && stopRight))
+            {
+                left = p.location - mLeft;
+                edgeLeft = left == 0;
+                right = p.location + mRight;
+                edgeRight = right == spec.Length - 1;
+                if (positive)
+                {
+                    stopLeft = spec[left] >= spec[p.location] || edgeLeft;
+                    stopRight = spec[right] >= spec[p.location] || edgeRight;
+                }
+
+            }
+            p.st = Stage.EdgeFound;
+        }
+        int dist(int a, int b)
+        {
+            return Math.Abs(a - b);
+        }
+        public void findDividingEdges(Peak p, List<Peak> peaks)
+        {
+            int closestLeft = leftBound;
+            int closestRight = rightBound;
+            bool closestFound = false;
+            foreach(Peak c in peaks){
+                if (c.location < p.location && dist(closestLeft,p.location) > dist(c.location, p.location)){
+                    closestLeft = c.location;
+                }
+                if (c.location > p.location && dist(closestRight, p.location) > dist(c.location, p.location))
+                {
+                    closestRight = c.location;
+                }
+            }
+            p.left = getDividingMin(new Pt(closestLeft), p);
+            p.right = getDividingMin(new Pt(closestRight), p);
+        }
+        // Determines peak edges based on closeness to baseline
+        // Precondition: peak must have edges defined 
+        public void refineBoundary(Peak p, Baseline b, double tolerance)
+        {
+            Debug.Assert(p.st == Stage.EdgeFound);
+            bool stopLeft = false;
+            bool stopRight = false;
+            bool edgeLeft = false;
+            bool edgeRight = false;
+            int leftBound = p.left;
+            int rightBound = p.right;
+            p.left = p.location-1;
+            p.right = p.location+1;
+            while(!(stopRight && stopLeft))
+            {
+                edgeRight = p.right == spec.Length - 1;
+                edgeLeft = p.left == 0;
+                stopLeft = edgeLeft || Math.Abs(spec[p.left] - b.at(p.location)) < tolerance;
+                stopRight = edgeRight || Math.Abs(spec[p.right] - b.at(p.location)) < tolerance;
+                if (!stopLeft) p.left -= 1;
+                if (!stopRight) p.right += 1;
+            }
+        }
+
+       /*     public double getIntegral(Peak p)
+        {
+            
+        }
+        */
         public void sortPeaks(List<Peak> l, bool ascending = true)
             {
                 
             }
+        public void detPeaks()
+        {
+            // Stage 4: Determine most important peaks. 
+            int nPeaks = peaksByProminence.Count;
+            for (int i = 0; i < peakNumThreshold; i++)
+            {
+                KeyValuePair<double, Peak> pair = peaksByProminence.ElementAt(nPeaks - i - 1);
+                if (pair.Value.prominence < peakProminenceThreshold)
+                {
+                    break;
+                }
+                keyPeaks.Add(pair.Value);
+            }
+            // Stage 5: Get coarse bounds for all peaks.
+            foreach (Peak p in keyPeaks)
+            {
+                findDividingEdges(p, keyPeaks);
+            }
+            // Stage 6: Get fine bounds for all peaks.
+            foreach (Peak p in keyPeaks)
+            {
+                refineBoundary(p, baseline, 10.0);
+            }
+        }
         PeakDetector(double[] spectrum)
         {
-            spec = spectrum;
             
+            lowKeypoints = new List<Peak>();
+            keyPeaks = new List<Peak>();
+            baseline = new Baseline(spectrum);
+            spec = spectrum;
+            // Stage 1: Identify ALL local min and max points
+            lowPoints = getLocalMins();
+            peaks = getLocalMaxes();
+            rightBound = spec.Length;
+            // Stage 2: Rank all local min and max points by prominence and isolation
+            foreach(Peak p in peaks)
+            {
+                detPeak(p);
+            }
+            foreach(Peak p in lowPoints)
+            {
+                detPeak(p, false);
+            }
+            // Stage 3: Generate baseline by adding most isolated low points. 
+            // Sorting points by isolation helps generate the most even distribution. 
+            int lows = lowByProminence.Count;
+            for(int i = 0; i < lowPointThreshold; i++)
+            {
+                KeyValuePair<double, Peak> pair = lowByIsolation.ElementAt(lows - i - 1);
+                lowKeypoints.Add(pair.Value);
+                baseline.addPoint(pair.Value);
+            }
+            // Further stages: in function detPeaks(), optional. 
+
+ 
         }
+
        
 
     }

@@ -33,8 +33,8 @@ namespace TLCCalc
         public Point imgCorner;
         public Point aoiCorner = new Point(50,50);
         public Rectangle AOIRect = new Rectangle(50,50,50,50);
-        public Rectangle AOIPictureBox;         
-         
+        public Rectangle AOIPictureBox;
+        public PeakDetector detector; 
         public DataForm2()
         {
             InitializeComponent();
@@ -237,6 +237,11 @@ namespace TLCCalc
         private void splitContainer3_Panel2_Paint(object sender, PaintEventArgs e)
         {
  
+        }
+
+        private void enableToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+
         }
     }
 }
