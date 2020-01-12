@@ -76,6 +76,8 @@ namespace TLCCalc
         {
             this.spec = spec;
             lowPoints = new SortedList<int, Pt>();
+            addPoint(new Pt(0));
+            addPoint(new Pt(spec.Length - 1));
         }
         public void addPoint(Pt point)
         {
@@ -102,7 +104,7 @@ namespace TLCCalc
         public SortedList<double, Peak> lowByProminence = new SortedList<double, Peak>();
         public SortedList<double, Peak> lowByIsolation = new SortedList<double, Peak>();
         
-        public int lowPointThreshold = 4;
+        public int lowPointThreshold = 6;
         public int peakNumThreshold = 4;
         public double peakProminenceThreshold = 100.0;
         public double[] spec;
@@ -165,6 +167,7 @@ namespace TLCCalc
             }
             return outPeaks;
         }
+        public Random rand = new Random();
 
         // Determine peak prominence.
         public void detPeak(Peak p, bool positive = true)
@@ -191,8 +194,8 @@ namespace TLCCalc
                 }
                 else
                 {
-                    stopLeft = spec[left] <= spec[p.location] || edgeLeft;
-                    stopRight = spec[right] <= spec[p.location] || edgeRight;
+                    stopLeft = spec[left] < spec[p.location] || edgeLeft;
+                    stopRight = spec[right] < spec[p.location] || edgeRight;
                 }
                 
                 if(left > 0 && !stopLeft) { mLeft += 1; }
@@ -204,6 +207,41 @@ namespace TLCCalc
             }
             double lVal = spec[left];
             double rVal = spec[right];
+            int leftIsolation = 1,
+                rightIsolation = 1;
+            double leftProminence = 1,
+                rightProminence = 1;
+            if (positive)
+            {
+                leftProminence = spec[p.location] - spec[getDividingMin(p, new Pt(left))];
+                rightProminence = spec[p.location] - spec[getDividingMin(p, new Pt(right))] ;
+                leftIsolation = p.location - left;
+                rightIsolation = right - p.location;
+            }
+            else
+            {
+                leftProminence = spec[getDividingMax(p, new Pt(left))] - spec[p.location];
+                rightProminence = spec[getDividingMax(p, new Pt(right))] - spec[p.location];
+                leftIsolation = p.location - left;
+                rightIsolation = right - p.location;
+
+            }
+            if (edgeLeft)
+            {
+                p.isolation = rightIsolation;
+                p.prominence = rightProminence;
+            }
+            if (edgeRight)
+            {
+                p.isolation = leftIsolation;
+                p.prominence = rightProminence;
+            }
+            if (!(edgeRight || edgeLeft))
+            {
+                p.isolation = Math.Min(leftIsolation, rightIsolation);
+                p.prominence = Math.Min(rightProminence, leftProminence);
+            }
+            /*
             if (stopLeft)
             {
                 p.isolation = mLeft;
@@ -216,13 +254,18 @@ namespace TLCCalc
                 p.prominence = positive ? (spec[p.location] - spec[getDividingMin(p, new Pt(left))]) :
                     (spec[getDividingMax(p, new Pt(left))] - spec[p.location]);
             }
+            */
             if (positive) {
-                peaksByProminence.Add(p.prominence, p);
+                var noise = rand.NextDouble() / 1000;
+
+                peaksByProminence.Add(p.prominence + noise, p);
             }
             else
             {
-                lowByIsolation.Add(p.isolation, p);
-                lowByProminence.Add(p.prominence, p);
+                // Hack to avoid problems with duplicate keys
+                var noise = rand.NextDouble() / 1000;
+                lowByIsolation.Add(p.isolation + noise, p);
+                lowByProminence.Add(p.prominence + noise, p);
             }
             p.st = Stage.PromFound;
 
@@ -332,7 +375,18 @@ namespace TLCCalc
                 refineBoundary(p, baseline, 10.0);
             }
         }
-        PeakDetector(double[] spectrum)
+        public int[] getLowpoints()
+        {
+            List<int> pts = new List<int>();
+            foreach(var pt in lowKeypoints)
+            {
+                pts.Add(pt.location);
+            }
+            pts.Sort();
+            return pts.ToArray();
+        }
+
+        public PeakDetector(double[] spectrum)
         {
             
             lowKeypoints = new List<Peak>();
@@ -357,7 +411,8 @@ namespace TLCCalc
             int lows = lowByProminence.Count;
             for(int i = 0; i < lowPointThreshold; i++)
             {
-                KeyValuePair<double, Peak> pair = lowByIsolation.ElementAt(lows - i - 1);
+                KeyValuePair<double, Peak> pair = lowByIsolation.ElementAt(lows-i-1);
+                //KeyValuePair<double, Peak> pair = lowByProminence.ElementAt(lows-i-1);
                 lowKeypoints.Add(pair.Value);
                 baseline.addPoint(pair.Value);
             }

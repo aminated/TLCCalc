@@ -31,5 +31,12 @@ namespace TLCCalc
             f.createProjectFromStrip();
             f.Show();
         }
+
+        private void button2_Click(object sender, EventArgs e)
+        {
+            f = new DataForm2();
+            f.createProject();
+            f.Show();
+        }
     }
 }

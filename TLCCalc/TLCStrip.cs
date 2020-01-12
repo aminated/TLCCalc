@@ -188,10 +188,10 @@ namespace TLCCalc
 
 
         }
-        public float[] getSpectrum()
+        public double[] getSpectrum()
         {
             SeriesCorrector c = new DynamicRangeCorrector();
-            float[] output = new float[width];
+            double[] output = new double[width];
             for(int x = 0; x < width; x++)
             {
                 output[x] = getIntegralValue(x);
@@ -200,11 +200,11 @@ namespace TLCCalc
             return output;
 
         }
-        public float getIntegralValue(int offset)
+        public double getIntegralValue(int offset)
         {
             Debug.Assert(offset < width);
-            float sum = 0;
-            float denom = height;
+            double sum = 0;
+            double denom = height;
             for(int y = 0; y < height; y++)
             {
                 sum += metric.measure(getColor(offset, y)) / denom;

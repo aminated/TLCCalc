@@ -7,11 +7,14 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using System.IO;
+using Interpolation;
 using System.Windows.Forms.DataVisualization.Charting;
 namespace TLCCalc
 {
     public partial class DataForm2 : Form
     {
+        int specLength;
  
         public RectangleF GetRectangeOnImage(PictureBox p, Rectangle selectionRect)
         {
@@ -20,8 +23,8 @@ namespace TLCCalc
             var imageRect = (Rectangle)method.Invoke(p, new object[] { p.SizeMode });
             if (p.Image == null)
                 return selectionRect;
-            var cx = (float)p.Image.Width / (float)imageRect.Width;
-            var cy = (float)p.Image.Height / (float)imageRect.Height;
+            var cx = p.Image.Width / imageRect.Width;
+            var cy = p.Image.Height / imageRect.Height;
             var r2 = Rectangle.Intersect(imageRect, selectionRect);
             r2.Offset(-imageRect.X, -imageRect.Y);
             return new RectangleF(r2.X * cx, r2.Y * cy, r2.Width * cx, r2.Height * cy);
@@ -61,6 +64,7 @@ namespace TLCCalc
             }
             listBox1.Items.Clear();
             listBox1.Items.AddRange(imageList.ToArray());
+            if(listBox1.Items.Count > 0)
             listBox1.SetSelected(0, true);
         }
         public void addFile()
@@ -81,16 +85,21 @@ namespace TLCCalc
         }
         public void updateGraph()
         {
-            float[] spectrum = activeStrip().area.getSpectrum();
+            double[] spectrum = activeStrip().area.getSpectrum();
+            specLength = spectrum.Length;
             chart1.Series.Clear();
             Series s = new Series("Spectrum");
             s.ChartType = SeriesChartType.FastLine;
-            float numPoints = spectrum.Length;
+            double numPoints = spectrum.Length;
             for (int x = 0; x < numPoints; x++) {
                 s.Points.AddXY(x / numPoints, spectrum[x]);
             }
             chart1.Series.Add(s);
             chart1.Update();
+            if (displayToolStripMenuItem.Checked)
+            {
+                buildBaseline();
+            }
         }
         public void update()
         {
@@ -105,6 +114,8 @@ namespace TLCCalc
 
         public void createProject()
         {
+            Project = new TLCProject();
+            generateListView();
 
         }
         public void createProjectFromStrip()
@@ -231,7 +242,16 @@ namespace TLCCalc
 
         private void saveGraphToolStripMenuItem_Click(object sender, EventArgs e)
         {
+            SaveFileDialog saveFileDialog1 = new SaveFileDialog();
 
+            saveFileDialog1.Filter = "PNG Image File|(*.png)";
+            saveFileDialog1.FilterIndex = 2;
+            saveFileDialog1.RestoreDirectory = true;
+
+            if (saveFileDialog1.ShowDialog() == DialogResult.OK)
+            {
+                chart1.SaveImage(saveFileDialog1.FileName, ChartImageFormat.Png);
+            }
         }
 
         private void splitContainer3_Panel2_Paint(object sender, PaintEventArgs e)
@@ -241,7 +261,81 @@ namespace TLCCalc
 
         private void enableToolStripMenuItem_Click(object sender, EventArgs e)
         {
+            
+        }
 
+        private void saveToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            SaveFileDialog saveFileDialog1 = new SaveFileDialog();
+            saveFileDialog1.Filter = "CSV / Excel compatible|(*.csv)";
+            saveFileDialog1.FilterIndex = 2;
+            saveFileDialog1.RestoreDirectory = true;
+
+            String output = "";
+            double[] vals = activeStrip().area.getSpectrum();
+            
+            output = String.Join("\n", vals.Select(num => num.ToString()));
+            if (saveFileDialog1.ShowDialog() == DialogResult.OK)
+                File.WriteAllText(saveFileDialog1.FileName, output);
+
+        }
+
+        private void displayToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void enableToolStripMenuItem_CheckedChanged(object sender, EventArgs e)
+        {
+            if (enableToolStripMenuItem.Checked)
+            {
+                detector = new PeakDetector(activeStrip().area.getSpectrum());
+                displayToolStripMenuItem.Enabled = true;
+            }
+            else
+            {
+                displayToolStripMenuItem.Checked = false;
+                displayToolStripMenuItem.Enabled = false;
+            }
+        }
+        private void buildBaseline()
+        {
+            detector = new PeakDetector(activeStrip().area.getSpectrum());
+
+            Baseline inp = detector.baseline;
+                Series s = new Series("Baseline");
+                s.ChartType = SeriesChartType.FastLine;
+                for (int x = 1; x < specLength - 1; x++)
+                {
+                    double xVal = (double)x / (double)specLength;
+                    s.Points.AddXY(xVal, inp.at(x));
+                }
+                chart1.Series.Add(s);
+                chart1.Update();
+                Series s2 = new Series("Low Points");
+                s2.ChartType = SeriesChartType.Line;
+                int[] keypts = detector.getLowpoints();
+                double[] spec = activeStrip().area.getSpectrum();
+                foreach (int pt in keypts)
+                {
+                    s2.Points.AddXY((double)pt / (double)specLength, spec[pt]);
+                }
+                chart1.Series.Add(s2);
+                chart1.Update();
+            
+
+        }
+        private void displayToolStripMenuItem_CheckedChanged(object sender, EventArgs e)
+        {
+        if (displayToolStripMenuItem.Checked)
+        {
+                buildBaseline();
+            }
+            else
+            {
+                chart1.Series.Clear();
+                updateGraph();
+            }
         }
     }
 }

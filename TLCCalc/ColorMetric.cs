@@ -10,13 +10,13 @@ namespace TLCCalc
     interface ColorMetric
     {
         // Measures the intensity of a single pixel of color. 
-        // Returns a float in the range of 0.0-1.0.
-        float measure(Color c);
+        // Returns a double in the range of 0.0-1.0.
+        double measure(Color c);
 
     }
     class BrightnessMetric : ColorMetric
     {
-        public float measure(Color c)
+        public double measure(Color c)
         {
            return 1 - c.GetBrightness();
         }
@@ -28,7 +28,7 @@ namespace TLCCalc
         {
             for(x=0;x<img.)
         }
-        public float measure(Color c)
+        public double measure(Color c)
         {
 
         }

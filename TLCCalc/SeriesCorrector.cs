@@ -8,7 +8,7 @@ namespace TLCCalc
 {   
     interface SeriesCorrector
     {
-        float[] correct(float[] input);
+        double[] correct(double[] input);
     }
     class MultiCorrector : SeriesCorrector
     {
@@ -26,9 +26,9 @@ namespace TLCCalc
         {
             pipeline = p;
         }
-        public float [] correct(float[] input)
+        public double [] correct(double[] input)
         {
-            float[] data = input;
+            double[] data = input;
             foreach(SeriesCorrector s in pipeline)
             {
                 data = s.correct(data);
@@ -44,17 +44,17 @@ namespace TLCCalc
 
     class DynamicRangeCorrector : SeriesCorrector
     {
-        public float[] correct(float [] input)
+        public double[] correct(double [] input)
         {
 
-            float low = 999999999;
-            float high = -999999999;
-            foreach(float num in input)
+            double low = 999999999;
+            double high = -999999999;
+            foreach(double num in input)
             {
                 if (low > num) low = num;
                 if (high < num) high = num;
             }
-            float[] output = new float[input.Length];
+            double[] output = new double[input.Length];
             for(int i = 0; i < input.Length; i++)
             {
                 output[i] = (input[i] - low) / (high - low);
@@ -66,8 +66,8 @@ namespace TLCCalc
     /*
     public class FourierCorrector : SeriesCorrector
     {
-        float maxFreqs, minFreqs;
-        FourierCorrector(float max_freqs, float min_freqs = 0)
+        double maxFreqs, minFreqs;
+        FourierCorrector(double max_freqs, double min_freqs = 0)
         {
             maxFreqs = max_freqs;
             minFreqs = min_freqs;
