@@ -47,13 +47,15 @@
             this.displayToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.toolStripButton1 = new System.Windows.Forms.ToolStripButton();
             this.toolStripButton2 = new System.Windows.Forms.ToolStripButton();
+            this.addPeakButton = new System.Windows.Forms.ToolStripButton();
+            this.removePeakButton = new System.Windows.Forms.ToolStripButton();
             this.splitContainer1 = new System.Windows.Forms.SplitContainer();
             this.splitContainer2 = new System.Windows.Forms.SplitContainer();
             this.listBox1 = new System.Windows.Forms.ListBox();
             this.stripImage = new System.Windows.Forms.PictureBox();
             this.splitContainer3 = new System.Windows.Forms.SplitContainer();
             this.chart1 = new System.Windows.Forms.DataVisualization.Charting.Chart();
-            this.listView1 = new System.Windows.Forms.ListView();
+            this.rfList = new System.Windows.Forms.ListView();
             this.Rf = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
             this.volume = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
             this.toolStrip1.SuspendLayout();
@@ -81,10 +83,12 @@
             this.toolStripDropDownButton2,
             this.baselineMenu,
             this.toolStripButton1,
-            this.toolStripButton2});
+            this.toolStripButton2,
+            this.addPeakButton,
+            this.removePeakButton});
             this.toolStrip1.Location = new System.Drawing.Point(0, 0);
             this.toolStrip1.Name = "toolStrip1";
-            this.toolStrip1.Size = new System.Drawing.Size(575, 27);
+            this.toolStrip1.Size = new System.Drawing.Size(641, 27);
             this.toolStrip1.TabIndex = 2;
             this.toolStrip1.Text = "toolStrip1";
             // 
@@ -207,13 +211,33 @@
             this.toolStripButton2.Text = "toolStripButton2";
             this.toolStripButton2.Click += new System.EventHandler(this.toolStripButton2_Click);
             // 
+            // addPeakButton
+            // 
+            this.addPeakButton.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
+            this.addPeakButton.Image = ((System.Drawing.Image)(resources.GetObject("addPeakButton.Image")));
+            this.addPeakButton.ImageTransparentColor = System.Drawing.Color.Magenta;
+            this.addPeakButton.Name = "addPeakButton";
+            this.addPeakButton.Size = new System.Drawing.Size(24, 24);
+            this.addPeakButton.Text = "toolStripButton3";
+            this.addPeakButton.Click += new System.EventHandler(this.addPeakButton_Click);
+            // 
+            // removePeakButton
+            // 
+            this.removePeakButton.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
+            this.removePeakButton.Image = ((System.Drawing.Image)(resources.GetObject("removePeakButton.Image")));
+            this.removePeakButton.ImageTransparentColor = System.Drawing.Color.Magenta;
+            this.removePeakButton.Name = "removePeakButton";
+            this.removePeakButton.Size = new System.Drawing.Size(24, 24);
+            this.removePeakButton.Text = "removePeakBtn";
+            this.removePeakButton.Click += new System.EventHandler(this.removePeakButton_Click);
+            // 
             // splitContainer1
             // 
             this.splitContainer1.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
             | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
             this.splitContainer1.Location = new System.Drawing.Point(0, 25);
-            this.splitContainer1.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.splitContainer1.Margin = new System.Windows.Forms.Padding(2);
             this.splitContainer1.Name = "splitContainer1";
             this.splitContainer1.Orientation = System.Windows.Forms.Orientation.Horizontal;
             // 
@@ -224,8 +248,8 @@
             // splitContainer1.Panel2
             // 
             this.splitContainer1.Panel2.Controls.Add(this.splitContainer3);
-            this.splitContainer1.Size = new System.Drawing.Size(575, 466);
-            this.splitContainer1.SplitterDistance = 273;
+            this.splitContainer1.Size = new System.Drawing.Size(641, 472);
+            this.splitContainer1.SplitterDistance = 276;
             this.splitContainer1.SplitterWidth = 3;
             this.splitContainer1.TabIndex = 3;
             // 
@@ -233,7 +257,7 @@
             // 
             this.splitContainer2.Dock = System.Windows.Forms.DockStyle.Fill;
             this.splitContainer2.Location = new System.Drawing.Point(0, 0);
-            this.splitContainer2.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.splitContainer2.Margin = new System.Windows.Forms.Padding(2);
             this.splitContainer2.Name = "splitContainer2";
             // 
             // splitContainer2.Panel1
@@ -243,8 +267,8 @@
             // splitContainer2.Panel2
             // 
             this.splitContainer2.Panel2.Controls.Add(this.stripImage);
-            this.splitContainer2.Size = new System.Drawing.Size(575, 273);
-            this.splitContainer2.SplitterDistance = 129;
+            this.splitContainer2.Size = new System.Drawing.Size(641, 276);
+            this.splitContainer2.SplitterDistance = 143;
             this.splitContainer2.SplitterWidth = 3;
             this.splitContainer2.TabIndex = 0;
             // 
@@ -255,9 +279,9 @@
             | System.Windows.Forms.AnchorStyles.Right)));
             this.listBox1.FormattingEnabled = true;
             this.listBox1.Location = new System.Drawing.Point(2, 2);
-            this.listBox1.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.listBox1.Margin = new System.Windows.Forms.Padding(2);
             this.listBox1.Name = "listBox1";
-            this.listBox1.Size = new System.Drawing.Size(132, 238);
+            this.listBox1.Size = new System.Drawing.Size(146, 225);
             this.listBox1.TabIndex = 0;
             this.listBox1.SelectedIndexChanged += new System.EventHandler(this.listView1_SelectedIndexChanged);
             // 
@@ -267,9 +291,9 @@
             | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
             this.stripImage.Location = new System.Drawing.Point(2, 2);
-            this.stripImage.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.stripImage.Margin = new System.Windows.Forms.Padding(2);
             this.stripImage.Name = "stripImage";
-            this.stripImage.Size = new System.Drawing.Size(419, 270);
+            this.stripImage.Size = new System.Drawing.Size(473, 273);
             this.stripImage.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
             this.stripImage.TabIndex = 2;
             this.stripImage.TabStop = false;
@@ -282,7 +306,7 @@
             // 
             this.splitContainer3.Dock = System.Windows.Forms.DockStyle.Fill;
             this.splitContainer3.Location = new System.Drawing.Point(0, 0);
-            this.splitContainer3.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.splitContainer3.Margin = new System.Windows.Forms.Padding(2);
             this.splitContainer3.Name = "splitContainer3";
             // 
             // splitContainer3.Panel1
@@ -291,10 +315,10 @@
             // 
             // splitContainer3.Panel2
             // 
-            this.splitContainer3.Panel2.Controls.Add(this.listView1);
+            this.splitContainer3.Panel2.Controls.Add(this.rfList);
             this.splitContainer3.Panel2.Paint += new System.Windows.Forms.PaintEventHandler(this.splitContainer3_Panel2_Paint);
-            this.splitContainer3.Size = new System.Drawing.Size(575, 190);
-            this.splitContainer3.SplitterDistance = 424;
+            this.splitContainer3.Size = new System.Drawing.Size(641, 193);
+            this.splitContainer3.SplitterDistance = 471;
             this.splitContainer3.SplitterWidth = 3;
             this.splitContainer3.TabIndex = 0;
             // 
@@ -309,38 +333,40 @@
             legend1.Name = "Legend1";
             this.chart1.Legends.Add(legend1);
             this.chart1.Location = new System.Drawing.Point(2, 2);
-            this.chart1.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.chart1.Margin = new System.Windows.Forms.Padding(2);
             this.chart1.Name = "chart1";
             series1.ChartArea = "ChartArea1";
             series1.ChartType = System.Windows.Forms.DataVisualization.Charting.SeriesChartType.FastLine;
             series1.Legend = "Legend1";
             series1.Name = "Series1";
             this.chart1.Series.Add(series1);
-            this.chart1.Size = new System.Drawing.Size(397, 185);
+            this.chart1.Size = new System.Drawing.Size(444, 188);
             this.chart1.TabIndex = 0;
             this.chart1.Text = "chart1";
+            this.chart1.Click += new System.EventHandler(this.chart1_Click);
+            this.chart1.MouseClick += new System.Windows.Forms.MouseEventHandler(this.chart1_MouseClick);
             // 
-            // listView1
+            // rfList
             // 
-            this.listView1.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
+            this.rfList.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
             | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
-            this.listView1.Columns.AddRange(new System.Windows.Forms.ColumnHeader[] {
+            this.rfList.Columns.AddRange(new System.Windows.Forms.ColumnHeader[] {
             this.Rf,
             this.volume});
-            this.listView1.HideSelection = false;
-            this.listView1.Location = new System.Drawing.Point(3, 3);
-            this.listView1.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
-            this.listView1.Name = "listView1";
-            this.listView1.Size = new System.Drawing.Size(140, 184);
-            this.listView1.TabIndex = 0;
-            this.listView1.UseCompatibleStateImageBehavior = false;
-            this.listView1.View = System.Windows.Forms.View.Details;
+            this.rfList.HideSelection = false;
+            this.rfList.Location = new System.Drawing.Point(3, 3);
+            this.rfList.Margin = new System.Windows.Forms.Padding(2);
+            this.rfList.Name = "rfList";
+            this.rfList.Size = new System.Drawing.Size(162, 187);
+            this.rfList.TabIndex = 0;
+            this.rfList.UseCompatibleStateImageBehavior = false;
+            this.rfList.View = System.Windows.Forms.View.Details;
             // 
             // Rf
             // 
             this.Rf.Text = "Rf";
-            this.Rf.Width = 36;
+            this.Rf.Width = 46;
             // 
             // volume
             // 
@@ -351,10 +377,10 @@
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(575, 491);
+            this.ClientSize = new System.Drawing.Size(641, 497);
             this.Controls.Add(this.splitContainer1);
             this.Controls.Add(this.toolStrip1);
-            this.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.Margin = new System.Windows.Forms.Padding(2);
             this.Name = "DataForm2";
             this.Text = "Form2";
             this.Paint += new System.Windows.Forms.PaintEventHandler(this.DataForm2_Paint);
@@ -399,11 +425,13 @@
         private System.Windows.Forms.ToolStripButton toolStripButton1;
         private System.Windows.Forms.ToolStripMenuItem addImageToolStripMenuItem;
         private System.Windows.Forms.ToolStripButton toolStripButton2;
-        private System.Windows.Forms.ListView listView1;
+        private System.Windows.Forms.ListView rfList;
         private System.Windows.Forms.ColumnHeader Rf;
         private System.Windows.Forms.ColumnHeader volume;
         private System.Windows.Forms.ToolStripDropDownButton baselineMenu;
         private System.Windows.Forms.ToolStripMenuItem enableToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem displayToolStripMenuItem;
+        private System.Windows.Forms.ToolStripButton addPeakButton;
+        private System.Windows.Forms.ToolStripButton removePeakButton;
     }
 }

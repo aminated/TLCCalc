@@ -15,7 +15,7 @@ namespace TLCCalc
     public partial class DataForm2 : Form
     {
         int specLength;
- 
+
         public RectangleF GetRectangeOnImage(PictureBox p, Rectangle selectionRect)
         {
             var method = typeof(PictureBox).GetMethod("ImageRectangleFromSizeMode",
@@ -29,7 +29,39 @@ namespace TLCCalc
             r2.Offset(-imageRect.X, -imageRect.Y);
             return new RectangleF(r2.X * cx, r2.Y * cy, r2.Width * cx, r2.Height * cy);
         }
-
+        public enum MouseAction
+        {
+            None,
+            AddPeak,
+            DelPeak
+        };
+        private MouseAction _action = MouseAction.None;
+        public MouseAction Action
+        {
+            get
+            {
+                return _action;
+            }
+            set
+            {
+                if(value == MouseAction.AddPeak)
+                {
+                    addPeakButton.Checked = true;
+                    removePeakButton.Checked = false;
+                }
+                if(value == MouseAction.DelPeak)
+                {
+                    addPeakButton.Checked = false;
+                    removePeakButton.Checked = true;
+                }
+                if (value == MouseAction.None)
+                {
+                    addPeakButton.Checked = false;
+                    removePeakButton.Checked = false;
+                }
+                _action = value;
+            }
+        }
         Boolean selectionUnlocked = false;
          Boolean selectingAOI = false;
         public Rectangle AOI;
@@ -76,6 +108,7 @@ namespace TLCCalc
             generateListView();
             update();
         }
+
         TLCStrip activeStrip()
         {
             String name = (String)listBox1.SelectedItems[0];
@@ -99,6 +132,7 @@ namespace TLCCalc
             if (displayToolStripMenuItem.Checked)
             {
                 buildBaseline();
+                dispPeaks();
             }
         }
         public void update()
@@ -298,6 +332,51 @@ namespace TLCCalc
                 displayToolStripMenuItem.Enabled = false;
             }
         }
+
+        private void dispPeaks()
+        {
+            detector.detPeaks();
+            double[] spec = activeStrip().area.getSpectrum();
+            int[] peaks = detector.getPeakLocs();
+            Series s = new Series("Peaks");
+            s.ChartType = SeriesChartType.Point;
+            s.MarkerStyle = MarkerStyle.Cross;
+            s.MarkerSize = 10;
+            foreach(int p in peaks)
+            {
+                s.Points.AddXY((double) p / (double)specLength, spec[p]);
+            }
+            chart1.Series.Add(s);
+            chart1.Update();
+            Tuple<int, double>[] ts = detector.getIntegrals();
+            rfList.Items.Clear();
+            Series s2 = new Series("Peak Bounds");
+            s2.ChartType = SeriesChartType.Point;
+            s2.MarkerStyle = MarkerStyle.Square;
+            s2.MarkerSize = 5;
+            s2.MarkerColor = Color.OrangeRed;
+            foreach (Peak p in detector.keyPeaks)
+            {
+                s2.Points.AddXY(((double)p.left / (double)specLength), spec[p.left]);
+                s2.Points.AddXY(((double)p.right / (double)specLength), spec[p.right]);
+
+            }
+            chart1.Series.Add(s2);
+            chart1.Update();
+            double sum = 0;
+            foreach(var t in ts)
+            {
+                sum += t.Item2;
+            }
+            foreach (Tuple<int,double> t in ts)
+            {
+                string[] strs = { (Math.Round((double)t.Item1*100 / (double) specLength)/100).ToString(), (Math.Round(t.Item2*1000/sum)/10).ToString()+"%" };
+                ListViewItem item = new ListViewItem( strs );
+                rfList.Items.Add(item);
+            }
+
+
+        }
         private void buildBaseline()
         {
             detector = new PeakDetector(activeStrip().area.getSpectrum());
@@ -337,5 +416,45 @@ namespace TLCCalc
                 updateGraph();
             }
         }
+
+        private void chart1_Click(object sender, EventArgs e)
+        {
+            
+
+        }
+
+        private void addPeakButton_Click(object sender, EventArgs e)
+        {
+            if (addPeakButton.Checked)
+            {
+                Action = MouseAction.None;
+            }
+            else
+            {
+                Action = MouseAction.AddPeak;
+            }
+        }
+
+        private void removePeakButton_Click(object sender, EventArgs e)
+        {
+            if (removePeakButton.Checked)
+            {
+                Action = MouseAction.None;
+            }
+            else
+            {
+                Action = MouseAction.DelPeak;
+            }
+        }
+
+        private void chart1_MouseClick(object sender, MouseEventArgs e)
+        {
+            /*
+            var chartArea = chart1.ChartAreas[0];
+            var x = chartArea.AxisX.PixelPositionToValue(e.X);
+            var y = chartArea.AxisY.PixelPositionToValue(e.Y);
+            MessageBox.Show(x.ToString() + y.ToString());
+    */    
+    }
     }
 }

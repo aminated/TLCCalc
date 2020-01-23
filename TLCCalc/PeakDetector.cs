@@ -27,13 +27,17 @@ namespace TLCCalc
         EdgeFound,
         EdgeRefined
     };
-    public class Peak : Pt
+    public class Peak : Pt, IComparable<Peak>
     {
         public Stage st;
         public double prominence;
         public int isolation = 1;
         public int left;
         public int right;
+        public int CompareTo(Peak p)
+        {
+            return this.location.CompareTo(p.location);
+        }
         public Peak parent = null;
         public Peak(int loc): base(loc)
         {
@@ -105,8 +109,8 @@ namespace TLCCalc
         public SortedList<double, Peak> lowByIsolation = new SortedList<double, Peak>();
         
         public int lowPointThreshold = 6;
-        public int peakNumThreshold = 4;
-        public double peakProminenceThreshold = 100.0;
+        public int peakNumThreshold = 5;
+        public double peakProminenceThreshold = 0.15;
         public double[] spec;
         public Baseline baseline;
 
@@ -234,7 +238,7 @@ namespace TLCCalc
             if (edgeRight)
             {
                 p.isolation = leftIsolation;
-                p.prominence = rightProminence;
+                p.prominence = leftProminence;
             }
             if (!(edgeRight || edgeLeft))
             {
@@ -317,6 +321,8 @@ namespace TLCCalc
             }
             p.left = getDividingMin(new Pt(closestLeft), p);
             p.right = getDividingMin(new Pt(closestRight), p);
+            p.st = Stage.EdgeFound;
+
         }
         // Determines peak edges based on closeness to baseline
         // Precondition: peak must have edges defined 
@@ -335,22 +341,44 @@ namespace TLCCalc
             {
                 edgeRight = p.right == spec.Length - 1;
                 edgeLeft = p.left == 0;
-                stopLeft = edgeLeft || Math.Abs(spec[p.left] - b.at(p.location)) < tolerance;
-                stopRight = edgeRight || Math.Abs(spec[p.right] - b.at(p.location)) < tolerance;
+                stopLeft = edgeLeft || Math.Abs(spec[p.left] - b.at(p.left)) < tolerance;
+                stopRight = edgeRight || Math.Abs(spec[p.right] - b.at(p.right)) < tolerance;
+                stopLeft |= p.left < leftBound;
+                stopRight |= p.right > rightBound;
                 if (!stopLeft) p.left -= 1;
                 if (!stopRight) p.right += 1;
             }
         }
 
-       /*     public double getIntegral(Peak p)
+        public Tuple<int,double>[] getIntegrals()
         {
-            
+            List<Tuple<int, double>> l = new List<Tuple<int, double>>();
+            foreach(Peak p in keyPeaks)
+            {
+                double integral = 0.0;
+                for(int i=p.left; i < p.right; i++)
+                {
+                    integral += spec[i] - baseline.at(i);
+                }
+                l.Add(new Tuple<int, double>(p.location, integral));
+            }
+            return l.ToArray();
         }
-        */
+        
         public void sortPeaks(List<Peak> l, bool ascending = true)
             {
                 
             }
+        public int[] getPeakLocs()
+        {
+            List<int> locs = new List<int>();
+            foreach(Peak p in keyPeaks)
+            {
+                locs.Add(p.location);
+            }
+            locs.Sort();
+            return locs.ToArray();
+        }
         public void detPeaks()
         {
             // Stage 4: Determine most important peaks. 
@@ -360,9 +388,10 @@ namespace TLCCalc
                 KeyValuePair<double, Peak> pair = peaksByProminence.ElementAt(nPeaks - i - 1);
                 if (pair.Value.prominence < peakProminenceThreshold)
                 {
-                    break;
+                    continue;
                 }
                 keyPeaks.Add(pair.Value);
+                keyPeaks.Sort();
             }
             // Stage 5: Get coarse bounds for all peaks.
             foreach (Peak p in keyPeaks)
@@ -372,7 +401,7 @@ namespace TLCCalc
             // Stage 6: Get fine bounds for all peaks.
             foreach (Peak p in keyPeaks)
             {
-                refineBoundary(p, baseline, 10.0);
+               refineBoundary(p, baseline, 0.03);
             }
         }
         public int[] getLowpoints()
