@@ -34,6 +34,45 @@ namespace TLCCalc
         public int isolation = 1;
         public int left;
         public int right;
+        private int forceLeft = -1;
+        private int forceRight = -1;
+        public int Left
+        {
+            get {
+                if (forceLeft > 0)
+                {
+                    return forceLeft;
+                }
+                else
+                {
+                    return left;
+                }
+                }
+            set
+            {
+                forceLeft = value;
+            }
+        }
+        public int Right
+        {
+            get
+            {
+                if (forceRight > 0)
+                {
+                    return forceRight;
+
+                }
+                else
+                {
+                    return right;
+
+                }
+            }
+            set
+            {
+                forceRight = value;
+            }
+        }
         public int CompareTo(Peak p)
         {
             return this.location.CompareTo(p.location);
@@ -54,6 +93,10 @@ namespace TLCCalc
             left = location - 1;
             right = location + 1;
             parent = null;
+        }
+        public bool inBounds(int x)
+        {
+            return x > this.Left && x < this.Right;
         }
     }
     // A Baseline is a curve defined by a set of low points. 
@@ -379,6 +422,39 @@ namespace TLCCalc
             locs.Sort();
             return locs.ToArray();
         }
+        /* Instructs the detector to add or remove the most prominent peak at the location.
+         * The bias setting determines how much prominence is valued compared to the distance to the peak.
+         */
+        public void changePeaks(double peakX, bool add = true, double bias = 0.01)
+        {
+            double maxScore = -100;
+            Peak bestPeak = null;
+            List<Peak> peakList = null;
+            if (add) { peakList = peaks; }
+            else { peakList = keyPeaks; }
+            foreach(Peak p in peakList)
+            {
+                double score = bias*p.prominence - Math.Pow(((double)p.location / (double)spec.Length) - peakX, 2);
+                if(score > maxScore)
+                {
+                    bestPeak = p;
+                    maxScore = score;
+                }
+            }
+            if (add)
+            {
+                if (!keyPeaks.Contains(bestPeak))
+                {
+                    keyPeaks.Add(bestPeak);
+                }
+            }
+            else
+            {
+                keyPeaks.Remove(bestPeak);
+            }
+            keyPeaks.Sort();
+            detBounds();
+        }
         public void detPeaks()
         {
             // Stage 4: Determine most important peaks. 
@@ -393,7 +469,14 @@ namespace TLCCalc
                 keyPeaks.Add(pair.Value);
                 keyPeaks.Sort();
             }
+            // Stages 5+6: determine peak boundaries.
+            detBounds();
+        }
+
+        private void detBounds()
+        {
             // Stage 5: Get coarse bounds for all peaks.
+
             foreach (Peak p in keyPeaks)
             {
                 findDividingEdges(p, keyPeaks);
@@ -401,9 +484,10 @@ namespace TLCCalc
             // Stage 6: Get fine bounds for all peaks.
             foreach (Peak p in keyPeaks)
             {
-               refineBoundary(p, baseline, 0.03);
+                refineBoundary(p, baseline, 0.03);
             }
         }
+
         public int[] getLowpoints()
         {
             List<int> pts = new List<int>();

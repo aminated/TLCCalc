@@ -10,6 +10,8 @@ using System.Windows.Forms;
 using System.IO;
 using Interpolation;
 using System.Windows.Forms.DataVisualization.Charting;
+using Cursor = System.Windows.Forms.DataVisualization.Charting.Cursor;
+
 namespace TLCCalc
 {
     public partial class DataForm2 : Form
@@ -33,9 +35,63 @@ namespace TLCCalc
         {
             None,
             AddPeak,
-            DelPeak
+            DelPeak,
+            MergePeak,
+            SepPeak
         };
+        public bool selectingPeak = false;
+        public double peakSelectionStart = 0.0;
+        public bool SelectingPeak
+        {
+            get { return selectingPeak; }
+            set {
+                var area = chart1.ChartAreas[0];
+                var cursor = area.CursorX;
+
+                if (value)
+                {
+                    peakSelectionStart = cursor.Position;
+                    //cursor.Position =;
+                }
+                else
+                {
+                    if(Action == MouseAction.AddPeak)
+                    editor.addPeak((int) (cursor.SelectionStart * specLength), (int) (cursor.SelectionEnd* specLength));
+                    if(Action == MouseAction.DelPeak)
+                    {
+                        editor.deletePeaks((int)(cursor.SelectionStart * specLength), (int)(cursor.SelectionEnd * specLength));
+                    }
+                    if(Action == MouseAction.MergePeak)
+                    {
+                        editor.mergePeaks((int)(cursor.SelectionStart * specLength), (int)(cursor.SelectionEnd * specLength));
+                    }
+                    peakSelectionStart = 0.0;
+                    cursor.SelectionStart = double.NaN;
+                    cursor.SelectionEnd = double.NaN;
+                    dispPeaks();
+                }
+                selectingPeak = value;
+            }
+        }
+        
+        public struct SelectionState
+        {
+            int leftBound;
+            int rightBound;
+            bool selectingPeak;
+            
+
+        }
         private MouseAction _action = MouseAction.None;
+        public List<ToolStripButton> buttons = new List<ToolStripButton>();
+        public void clearButtons()
+        {
+            foreach (var btn in buttons)
+            {
+                btn.Checked = false;
+            }
+            chart1.ChartAreas[0].CursorX.Position = Double.NaN;
+        }
         public MouseAction Action
         {
             get
@@ -44,22 +100,41 @@ namespace TLCCalc
             }
             set
             {
-                if(value == MouseAction.AddPeak)
+                if (value == MouseAction.AddPeak)
                 {
+                    clearButtons();
                     addPeakButton.Checked = true;
-                    removePeakButton.Checked = false;
+
+                    peakSelector = chart1.ChartAreas[0].CursorX;
+                    //peakSelector.IsUserEnabled = true;
+                    //peakSelector.IsUserSelectionEnabled = true;
+                    peakSelector.LineWidth = 1;
+
                 }
-                if(value == MouseAction.DelPeak)
+                if (value == MouseAction.DelPeak)
                 {
-                    addPeakButton.Checked = false;
+                    clearButtons();
                     removePeakButton.Checked = true;
+                }
+                if (value == MouseAction.MergePeak)
+                {
+                    clearButtons();
+                    mergePeakButton.Checked = true;
+                }
+                if (value == MouseAction.SepPeak)
+                {
+                    clearButtons();
+                    sepPeakButton.Checked = true;
+
+
                 }
                 if (value == MouseAction.None)
                 {
-                    addPeakButton.Checked = false;
-                    removePeakButton.Checked = false;
+                    clearButtons();
+
                 }
                 _action = value;
+
             }
         }
         Boolean selectionUnlocked = false;
@@ -69,7 +144,8 @@ namespace TLCCalc
         public Point aoiCorner = new Point(50,50);
         public Rectangle AOIRect = new Rectangle(50,50,50,50);
         public Rectangle AOIPictureBox;
-        public PeakDetector detector; 
+        public PeakDetector detector;
+        public PeakEditor editor;
         public DataForm2()
         {
             InitializeComponent();
@@ -119,7 +195,7 @@ namespace TLCCalc
         public void updateGraph()
         {
             double[] spectrum = activeStrip().area.getSpectrum();
-            specLength = spectrum.Length;
+            specLength = spectrum.Length; 
             chart1.Series.Clear();
             Series s = new Series("Spectrum");
             s.ChartType = SeriesChartType.FastLine;
@@ -235,7 +311,13 @@ namespace TLCCalc
                 int x, y;
                 x = e.Location.X;
                 y = e.Location.Y;
+                Point topLeft = new Point(Math.Min(x, aoiCorner.X), Math.Min(y,aoiCorner.Y));
+                Point botRight = new Point(Math.Max(x, aoiCorner.X), Math.Max(y, aoiCorner.Y));
+                /*
                 AOIRect = new Rectangle(aoiCorner.X,aoiCorner.Y, x-aoiCorner.X, y - aoiCorner.Y);
+                AOI = Rectangle.Round(GetRectangeOnImage(stripImage, AOIRect));
+                */
+                AOIRect = new Rectangle(topLeft.X, topLeft.Y, botRight.X - topLeft.X, botRight.Y - topLeft.Y);
                 AOI = Rectangle.Round(GetRectangeOnImage(stripImage, AOIRect));
                 this.Text = AOI.ToString();
                 stripImage.Invalidate();
@@ -244,13 +326,15 @@ namespace TLCCalc
 
         private void stripImage_MouseUp(object sender, MouseEventArgs e)
         {
+
             if (selectionUnlocked)
             {
-                selectingAOI = false;
-                activeStrip().setAOI(AOI);
-                update();
-                this.Text = AOI.ToString();
-
+                if(AOI.Width > 1) { 
+                 selectingAOI = false;
+                 activeStrip().setAOI(AOI);
+                 update();
+                 this.Text = AOI.ToString();
+                }
             }
         }
 
@@ -335,31 +419,45 @@ namespace TLCCalc
 
         private void dispPeaks()
         {
-            detector.detPeaks();
             double[] spec = activeStrip().area.getSpectrum();
-            int[] peaks = detector.getPeakLocs();
+            int[] peaks = editor.getPeakLocs();
             Series s = new Series("Peaks");
+            try
+            {
+                chart1.Series.Remove(chart1.Series.FindByName("Peaks"));
+                chart1.Series.Remove(chart1.Series.FindByName("Peak Bounds"));
+
+            }
+            catch { }
             s.ChartType = SeriesChartType.Point;
             s.MarkerStyle = MarkerStyle.Cross;
+            s.MarkerColor = Color.Blue;
             s.MarkerSize = 10;
             foreach(int p in peaks)
             {
-                s.Points.AddXY((double) p / (double)specLength, spec[p]);
+                int idx = s.Points.AddXY((double) p / (double)specLength, spec[p]);
+                s.Points[idx].Label = ((double)p / (double)specLength).ToString("F2");
             }
             chart1.Series.Add(s);
             chart1.Update();
-            Tuple<int, double>[] ts = detector.getIntegrals();
+            Tuple<int, double>[] ts = editor.getIntegrals(detector.baseline);
             rfList.Items.Clear();
             Series s2 = new Series("Peak Bounds");
-            s2.ChartType = SeriesChartType.Point;
+            chart1.Series.Remove(s2);
+
+            s2.ChartType = SeriesChartType.Line;
             s2.MarkerStyle = MarkerStyle.Square;
             s2.MarkerSize = 5;
             s2.MarkerColor = Color.OrangeRed;
-            foreach (Peak p in detector.keyPeaks)
+            s2.Color = Color.OrangeRed;
+            foreach (Peak p in editor.peaks)
             {
-                s2.Points.AddXY(((double)p.left / (double)specLength), spec[p.left]);
-                s2.Points.AddXY(((double)p.right / (double)specLength), spec[p.right]);
-
+                int ind = s2.Points.AddXY(((double)p.Left / (double)specLength) - 0.0001, spec[p.Left]);
+                s2.Points[ind].IsEmpty = true;
+                s2.Points.AddXY(((double)p.Left / (double)specLength), spec[p.Left]);
+                s2.Points.AddXY(((double)p.Right / (double)specLength), spec[p.Right]);
+                ind = s2.Points.AddXY(((double)p.Right / (double)specLength), spec[p.Right]);
+                s2.Points[ind].IsEmpty = true;
             }
             chart1.Series.Add(s2);
             chart1.Update();
@@ -376,12 +474,15 @@ namespace TLCCalc
             }
 
 
+
+
         }
         private void buildBaseline()
         {
             detector = new PeakDetector(activeStrip().area.getSpectrum());
 
             Baseline inp = detector.baseline;
+            
                 Series s = new Series("Baseline");
                 s.ChartType = SeriesChartType.FastLine;
                 for (int x = 1; x < specLength - 1; x++)
@@ -391,17 +492,33 @@ namespace TLCCalc
                 }
                 chart1.Series.Add(s);
                 chart1.Update();
-                Series s2 = new Series("Low Points");
+                
+            double[] spec = activeStrip().area.getSpectrum();
+/*
+            Series s2 = new Series("Low Points");
                 s2.ChartType = SeriesChartType.Line;
                 int[] keypts = detector.getLowpoints();
-                double[] spec = activeStrip().area.getSpectrum();
                 foreach (int pt in keypts)
                 {
                     s2.Points.AddXY((double)pt / (double)specLength, spec[pt]);
+                    
                 }
+                
                 chart1.Series.Add(s2);
                 chart1.Update();
-            
+                */
+            detector.detPeaks();
+            editor = new PeakEditor(spec, detector.keyPeaks);
+            /*
+            foreach(DataPoint point in s.Points)
+            {
+                if (!xValInPeakBounds(point.XValue))
+                {
+                    point.IsEmpty = true;
+                }
+            }
+            */
+
 
         }
         private void displayToolStripMenuItem_CheckedChanged(object sender, EventArgs e)
@@ -417,6 +534,9 @@ namespace TLCCalc
             }
         }
 
+        // *** Peak selection and interactivity section *** ///
+        
+        Cursor peakSelector;
         private void chart1_Click(object sender, EventArgs e)
         {
             
@@ -449,12 +569,153 @@ namespace TLCCalc
 
         private void chart1_MouseClick(object sender, MouseEventArgs e)
         {
+            
             /*
+            
             var chartArea = chart1.ChartAreas[0];
             var x = chartArea.AxisX.PixelPositionToValue(e.X);
             var y = chartArea.AxisY.PixelPositionToValue(e.Y);
-            MessageBox.Show(x.ToString() + y.ToString());
-    */    
-    }
+            if(Action == MouseAction.AddPeak)
+            {
+                detector.changePeaks(x);
+            }
+            if(Action == MouseAction.DelPeak)
+            {
+                detector.changePeaks(x, false);
+            }
+            if(Action!= MouseAction.None)
+            {
+                dispPeaks();
+            }
+            */
+
+        }
+
+        private void mergePeakButton_Click(object sender, EventArgs e)
+        {
+            if (mergePeakButton.Checked)
+            {
+                Action = MouseAction.None;
+            }
+            else
+            {
+                Action = MouseAction.MergePeak;
+            }
+        }
+
+        private void toolStrip1_ItemClicked(object sender, ToolStripItemClickedEventArgs e)
+        {
+
+        }
+
+        private void DataForm2_Load(object sender, EventArgs e)
+        {
+            ToolStripButton[] btns = { addPeakButton, removePeakButton, mergePeakButton, sepPeakButton };
+            foreach(ToolStripButton btn in btns)
+            {
+                buttons.Add(btn);
+            }
+        }
+
+        private void chart1_Paint(object sender, PaintEventArgs e)
+        {
+            // Get chart area bounds.
+            /*
+            if(Action == MouseAction.AddPeak  || 
+               Action == MouseAction.SepPeak) { 
+            e.Graphics.SmoothingMode =
+   System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            Pen greenPen = new Pen(Color.Green);
+
+            greenPen.Width = 2.0F;
+
+            // Set the DashCap to round.
+            greenPen.DashCap = System.Drawing.Drawing2D.DashCap.Round;
+
+            
+                    }
+                    */
+        }
+
+        private void chart1_CursorPositionChanged(object sender, CursorEventArgs e)
+        {
+            
+        }
+
+        private void chart1_MouseDown(object sender, MouseEventArgs e)
+        {
+            if (Action == MouseAction.AddPeak || Action == MouseAction.MergePeak)
+            {
+                SelectingPeak = true;
+            }
+
+
+        }
+
+        private bool xValInPeakBounds(double x)
+        {
+            bool inbounds = false;
+            try
+            {
+                foreach (Peak p in editor.peaks)
+                {
+                    inbounds |= p.inBounds((int)(x * (double)specLength));
+                }
+            }
+            catch { }
+            return inbounds;
+        }
+        private void chart1_MouseUp(object sender, MouseEventArgs e)
+        {
+            if (Action == MouseAction.AddPeak || Action == MouseAction.MergePeak)
+            {
+                SelectingPeak = false;
+            }
+            if (Action == MouseAction.SepPeak)
+            {
+                var area = chart1.ChartAreas[0];
+                var cursor = area.CursorX;
+                editor.sepPeak((int)(cursor.Position * specLength));
+                dispPeaks();
+            }
+            if(Action == MouseAction.DelPeak)
+            {
+                var area = chart1.ChartAreas[0];
+                var cursor = area.CursorX;
+                editor.delNearest((int)(cursor.Position * specLength));
+                dispPeaks();
+            }
+
+        }
+
+        private void chart1_MouseMove(object sender, MouseEventArgs e)
+        {
+            if (Action != MouseAction.None) 
+            {
+                var area = chart1.ChartAreas[0];
+                var cursor = area.CursorX;
+
+                cursor.Position = area.AxisX.PixelPositionToValue(e.X);
+                if (SelectingPeak)
+                {
+                    double lower = Math.Min(peakSelectionStart, cursor.Position);
+                    double higher = Math.Max(peakSelectionStart, cursor.Position);
+                    cursor.SelectionStart = lower;
+                    cursor.SelectionEnd = higher;
+                }
+            }
+        }
+
+        private void sepPeakButton_Click(object sender, EventArgs e)
+        {
+            if (sepPeakButton.Checked)
+            {
+                Action = MouseAction.None;
+            }
+            else
+            {
+                Action = MouseAction.SepPeak;
+            }
+        }
     }
 }

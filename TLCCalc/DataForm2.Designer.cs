@@ -49,6 +49,8 @@
             this.toolStripButton2 = new System.Windows.Forms.ToolStripButton();
             this.addPeakButton = new System.Windows.Forms.ToolStripButton();
             this.removePeakButton = new System.Windows.Forms.ToolStripButton();
+            this.mergePeakButton = new System.Windows.Forms.ToolStripButton();
+            this.sepPeakButton = new System.Windows.Forms.ToolStripButton();
             this.splitContainer1 = new System.Windows.Forms.SplitContainer();
             this.splitContainer2 = new System.Windows.Forms.SplitContainer();
             this.listBox1 = new System.Windows.Forms.ListBox();
@@ -85,12 +87,15 @@
             this.toolStripButton1,
             this.toolStripButton2,
             this.addPeakButton,
-            this.removePeakButton});
+            this.removePeakButton,
+            this.mergePeakButton,
+            this.sepPeakButton});
             this.toolStrip1.Location = new System.Drawing.Point(0, 0);
             this.toolStrip1.Name = "toolStrip1";
             this.toolStrip1.Size = new System.Drawing.Size(641, 27);
             this.toolStrip1.TabIndex = 2;
             this.toolStrip1.Text = "toolStrip1";
+            this.toolStrip1.ItemClicked += new System.Windows.Forms.ToolStripItemClickedEventHandler(this.toolStrip1_ItemClicked);
             // 
             // projectMenu
             // 
@@ -231,6 +236,26 @@
             this.removePeakButton.Text = "removePeakBtn";
             this.removePeakButton.Click += new System.EventHandler(this.removePeakButton_Click);
             // 
+            // mergePeakButton
+            // 
+            this.mergePeakButton.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
+            this.mergePeakButton.Image = ((System.Drawing.Image)(resources.GetObject("mergePeakButton.Image")));
+            this.mergePeakButton.ImageTransparentColor = System.Drawing.Color.Magenta;
+            this.mergePeakButton.Name = "mergePeakButton";
+            this.mergePeakButton.Size = new System.Drawing.Size(24, 24);
+            this.mergePeakButton.Text = "toolStripButton3";
+            this.mergePeakButton.Click += new System.EventHandler(this.mergePeakButton_Click);
+            // 
+            // sepPeakButton
+            // 
+            this.sepPeakButton.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
+            this.sepPeakButton.Image = ((System.Drawing.Image)(resources.GetObject("sepPeakButton.Image")));
+            this.sepPeakButton.ImageTransparentColor = System.Drawing.Color.Magenta;
+            this.sepPeakButton.Name = "sepPeakButton";
+            this.sepPeakButton.Size = new System.Drawing.Size(24, 24);
+            this.sepPeakButton.Text = "toolStripButton4";
+            this.sepPeakButton.Click += new System.EventHandler(this.sepPeakButton_Click);
+            // 
             // splitContainer1
             // 
             this.splitContainer1.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
@@ -249,7 +274,7 @@
             // 
             this.splitContainer1.Panel2.Controls.Add(this.splitContainer3);
             this.splitContainer1.Size = new System.Drawing.Size(641, 472);
-            this.splitContainer1.SplitterDistance = 276;
+            this.splitContainer1.SplitterDistance = 275;
             this.splitContainer1.SplitterWidth = 3;
             this.splitContainer1.TabIndex = 3;
             // 
@@ -267,8 +292,8 @@
             // splitContainer2.Panel2
             // 
             this.splitContainer2.Panel2.Controls.Add(this.stripImage);
-            this.splitContainer2.Size = new System.Drawing.Size(641, 276);
-            this.splitContainer2.SplitterDistance = 143;
+            this.splitContainer2.Size = new System.Drawing.Size(641, 275);
+            this.splitContainer2.SplitterDistance = 142;
             this.splitContainer2.SplitterWidth = 3;
             this.splitContainer2.TabIndex = 0;
             // 
@@ -278,10 +303,10 @@
             | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
             this.listBox1.FormattingEnabled = true;
-            this.listBox1.Location = new System.Drawing.Point(2, 2);
+            this.listBox1.Location = new System.Drawing.Point(2, 4);
             this.listBox1.Margin = new System.Windows.Forms.Padding(2);
             this.listBox1.Name = "listBox1";
-            this.listBox1.Size = new System.Drawing.Size(146, 225);
+            this.listBox1.Size = new System.Drawing.Size(138, 212);
             this.listBox1.TabIndex = 0;
             this.listBox1.SelectedIndexChanged += new System.EventHandler(this.listView1_SelectedIndexChanged);
             // 
@@ -293,7 +318,7 @@
             this.stripImage.Location = new System.Drawing.Point(2, 2);
             this.stripImage.Margin = new System.Windows.Forms.Padding(2);
             this.stripImage.Name = "stripImage";
-            this.stripImage.Size = new System.Drawing.Size(473, 273);
+            this.stripImage.Size = new System.Drawing.Size(493, 272);
             this.stripImage.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
             this.stripImage.TabIndex = 2;
             this.stripImage.TabStop = false;
@@ -317,8 +342,8 @@
             // 
             this.splitContainer3.Panel2.Controls.Add(this.rfList);
             this.splitContainer3.Panel2.Paint += new System.Windows.Forms.PaintEventHandler(this.splitContainer3_Panel2_Paint);
-            this.splitContainer3.Size = new System.Drawing.Size(641, 193);
-            this.splitContainer3.SplitterDistance = 471;
+            this.splitContainer3.Size = new System.Drawing.Size(641, 194);
+            this.splitContainer3.SplitterDistance = 470;
             this.splitContainer3.SplitterWidth = 3;
             this.splitContainer3.TabIndex = 0;
             // 
@@ -340,11 +365,14 @@
             series1.Legend = "Legend1";
             series1.Name = "Series1";
             this.chart1.Series.Add(series1);
-            this.chart1.Size = new System.Drawing.Size(444, 188);
+            this.chart1.Size = new System.Drawing.Size(443, 189);
             this.chart1.TabIndex = 0;
             this.chart1.Text = "chart1";
             this.chart1.Click += new System.EventHandler(this.chart1_Click);
             this.chart1.MouseClick += new System.Windows.Forms.MouseEventHandler(this.chart1_MouseClick);
+            this.chart1.MouseDown += new System.Windows.Forms.MouseEventHandler(this.chart1_MouseDown);
+            this.chart1.MouseMove += new System.Windows.Forms.MouseEventHandler(this.chart1_MouseMove);
+            this.chart1.MouseUp += new System.Windows.Forms.MouseEventHandler(this.chart1_MouseUp);
             // 
             // rfList
             // 
@@ -358,7 +386,7 @@
             this.rfList.Location = new System.Drawing.Point(3, 3);
             this.rfList.Margin = new System.Windows.Forms.Padding(2);
             this.rfList.Name = "rfList";
-            this.rfList.Size = new System.Drawing.Size(162, 187);
+            this.rfList.Size = new System.Drawing.Size(165, 188);
             this.rfList.TabIndex = 0;
             this.rfList.UseCompatibleStateImageBehavior = false;
             this.rfList.View = System.Windows.Forms.View.Details;
@@ -383,6 +411,7 @@
             this.Margin = new System.Windows.Forms.Padding(2);
             this.Name = "DataForm2";
             this.Text = "Form2";
+            this.Load += new System.EventHandler(this.DataForm2_Load);
             this.Paint += new System.Windows.Forms.PaintEventHandler(this.DataForm2_Paint);
             this.toolStrip1.ResumeLayout(false);
             this.toolStrip1.PerformLayout();
@@ -433,5 +462,7 @@
         private System.Windows.Forms.ToolStripMenuItem displayToolStripMenuItem;
         private System.Windows.Forms.ToolStripButton addPeakButton;
         private System.Windows.Forms.ToolStripButton removePeakButton;
+        private System.Windows.Forms.ToolStripButton mergePeakButton;
+        private System.Windows.Forms.ToolStripButton sepPeakButton;
     }
 }
