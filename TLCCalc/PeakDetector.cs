@@ -152,8 +152,8 @@ namespace TLCCalc
         public SortedList<double, Peak> lowByIsolation = new SortedList<double, Peak>();
         
         public int lowPointThreshold = 6;
-        public int peakNumThreshold = 5;
-        public double peakProminenceThreshold = 0.15;
+        public int peakNumThreshold = 10;
+        public double peakProminenceThreshold = 0.10;
         public double[] spec;
         public Baseline baseline;
 

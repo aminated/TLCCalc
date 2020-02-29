@@ -41,6 +41,14 @@ namespace TLCCalc
         };
         public bool selectingPeak = false;
         public double peakSelectionStart = 0.0;
+
+
+        public Image iconBoundLeft;
+        public Image iconBoundRight;
+        public Image iconPeak;
+        public string pathBoundLeft = "C:\\Users\\Amy\\redup.png";
+        public string pathBoundRight = "C:\\Users\\Amy\\reddown.png";
+        public string pathPeak = "C:\\Users\\Amy\\blueup.png";
         public bool SelectingPeak
         {
             get { return selectingPeak; }
@@ -192,6 +200,17 @@ namespace TLCCalc
             return strip;
  
         }
+        public void update()
+        {
+            Text = Project.name;
+
+            TLCStrip strip = activeStrip();
+            stripImage.Image = strip.image;
+            stripImage.Update();
+            updateGraph();
+
+        }
+
         public void updateGraph()
         {
             double[] spectrum = activeStrip().area.getSpectrum();
@@ -211,16 +230,68 @@ namespace TLCCalc
                 dispPeaks();
             }
         }
-        public void update()
+        private void dispPeaks()
         {
-            Text = Project.name;
+            double[] spec = activeStrip().area.getSpectrum();
+            int[] peaks = editor.getPeakLocs();
+            Series s = new Series("Peaks");
+            try
+            {
+                chart1.Series.Remove(chart1.Series.FindByName("Peaks"));
+                chart1.Series.Remove(chart1.Series.FindByName("Peak Bounds"));
 
-            TLCStrip strip = activeStrip();
-            stripImage.Image = strip.image;
-            stripImage.Update();
-            updateGraph();
+            }
+            catch { }
+            s.ChartType = SeriesChartType.Point;
+            s.MarkerStyle = MarkerStyle.None;
+            s.MarkerColor = Color.Blue;
+            s.MarkerSize = 20;
+            foreach (int p in peaks)
+            {
+                int idx = s.Points.AddXY((double)p / (double)specLength, spec[p]);
+                
+                s.Points[idx].Label = ((double)p / (double)specLength).ToString("F2");
+                s.Points[idx].MarkerImage = "C:/Users/Amy/Pictures/blueup1.png";
+                
+            }
+            chart1.Series.Add(s);
+            chart1.Update();
+            Tuple<int, double>[] ts = editor.getIntegrals(detector.baseline);
+            rfList.Items.Clear();
+            Series s2 = new Series("Peak Bounds");
+            chart1.Series.Remove(s2);
 
+            s2.ChartType = SeriesChartType.Line;
+            s2.MarkerStyle = MarkerStyle.Square;
+            s2.MarkerSize = 5;
+            s2.MarkerColor = Color.OrangeRed;
+            s2.Color = Color.OrangeRed;
+            foreach (Peak p in editor.peaks)
+            {
+                int ind = s2.Points.AddXY(((double)p.Left / (double)specLength) - 0.0001, spec[p.Left]);
+                s2.Points[ind].IsEmpty = true;
+                int idxl = s2.Points.AddXY(((double)p.Left / (double)specLength), spec[p.Left]);
+                s2.Points[idxl].MarkerImage = pathBoundLeft;
+                int idxr = s2.Points.AddXY(((double)p.Right / (double)specLength), spec[p.Right]);
+                s2.Points[idxr].MarkerImage = pathBoundRight;
+                ind = s2.Points.AddXY(((double)p.Right / (double)specLength), spec[p.Right]);
+                s2.Points[ind].IsEmpty = true;
+            }
+            chart1.Series.Add(s2);
+            chart1.Update();
+            double sum = 0;
+            foreach (var t in ts)
+            {
+                sum += t.Item2;
+            }
+            foreach (Tuple<int, double> t in ts)
+            {
+                string[] strs = { (Math.Round((double)t.Item1 * 100 / (double)specLength) / 100).ToString(), (Math.Round(t.Item2 * 1000 / sum) / 10).ToString() + "%" };
+                ListViewItem item = new ListViewItem(strs);
+                rfList.Items.Add(item);
+            }
         }
+
 
         public void createProject()
         {
@@ -417,66 +488,7 @@ namespace TLCCalc
             }
         }
 
-        private void dispPeaks()
-        {
-            double[] spec = activeStrip().area.getSpectrum();
-            int[] peaks = editor.getPeakLocs();
-            Series s = new Series("Peaks");
-            try
-            {
-                chart1.Series.Remove(chart1.Series.FindByName("Peaks"));
-                chart1.Series.Remove(chart1.Series.FindByName("Peak Bounds"));
 
-            }
-            catch { }
-            s.ChartType = SeriesChartType.Point;
-            s.MarkerStyle = MarkerStyle.Cross;
-            s.MarkerColor = Color.Blue;
-            s.MarkerSize = 10;
-            foreach(int p in peaks)
-            {
-                int idx = s.Points.AddXY((double) p / (double)specLength, spec[p]);
-                s.Points[idx].Label = ((double)p / (double)specLength).ToString("F2");
-            }
-            chart1.Series.Add(s);
-            chart1.Update();
-            Tuple<int, double>[] ts = editor.getIntegrals(detector.baseline);
-            rfList.Items.Clear();
-            Series s2 = new Series("Peak Bounds");
-            chart1.Series.Remove(s2);
-
-            s2.ChartType = SeriesChartType.Line;
-            s2.MarkerStyle = MarkerStyle.Square;
-            s2.MarkerSize = 5;
-            s2.MarkerColor = Color.OrangeRed;
-            s2.Color = Color.OrangeRed;
-            foreach (Peak p in editor.peaks)
-            {
-                int ind = s2.Points.AddXY(((double)p.Left / (double)specLength) - 0.0001, spec[p.Left]);
-                s2.Points[ind].IsEmpty = true;
-                s2.Points.AddXY(((double)p.Left / (double)specLength), spec[p.Left]);
-                s2.Points.AddXY(((double)p.Right / (double)specLength), spec[p.Right]);
-                ind = s2.Points.AddXY(((double)p.Right / (double)specLength), spec[p.Right]);
-                s2.Points[ind].IsEmpty = true;
-            }
-            chart1.Series.Add(s2);
-            chart1.Update();
-            double sum = 0;
-            foreach(var t in ts)
-            {
-                sum += t.Item2;
-            }
-            foreach (Tuple<int,double> t in ts)
-            {
-                string[] strs = { (Math.Round((double)t.Item1*100 / (double) specLength)/100).ToString(), (Math.Round(t.Item2*1000/sum)/10).ToString()+"%" };
-                ListViewItem item = new ListViewItem( strs );
-                rfList.Items.Add(item);
-            }
-
-
-
-
-        }
         private void buildBaseline()
         {
             detector = new PeakDetector(activeStrip().area.getSpectrum());
