@@ -223,7 +223,7 @@ namespace TLCCalc
         public String fileName { get; private set; }
         public Bitmap image { get; private set; }
         public TLCAoi area;
-
+        public List<TLCAoi> areas;
         Rectangle aoi;
         public void update()
         {

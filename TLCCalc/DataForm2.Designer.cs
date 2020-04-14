@@ -29,9 +29,9 @@
         private void InitializeComponent()
         {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(DataForm2));
-            System.Windows.Forms.DataVisualization.Charting.ChartArea chartArea1 = new System.Windows.Forms.DataVisualization.Charting.ChartArea();
-            System.Windows.Forms.DataVisualization.Charting.Legend legend1 = new System.Windows.Forms.DataVisualization.Charting.Legend();
-            System.Windows.Forms.DataVisualization.Charting.Series series1 = new System.Windows.Forms.DataVisualization.Charting.Series();
+            System.Windows.Forms.DataVisualization.Charting.ChartArea chartArea3 = new System.Windows.Forms.DataVisualization.Charting.ChartArea();
+            System.Windows.Forms.DataVisualization.Charting.Legend legend3 = new System.Windows.Forms.DataVisualization.Charting.Legend();
+            System.Windows.Forms.DataVisualization.Charting.Series series3 = new System.Windows.Forms.DataVisualization.Charting.Series();
             this.toolStrip1 = new System.Windows.Forms.ToolStrip();
             this.projectMenu = new System.Windows.Forms.ToolStripDropDownButton();
             this.newProjectToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -47,19 +47,22 @@
             this.displayToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.toolStripButton1 = new System.Windows.Forms.ToolStripButton();
             this.toolStripButton2 = new System.Windows.Forms.ToolStripButton();
-            this.addPeakButton = new System.Windows.Forms.ToolStripButton();
-            this.removePeakButton = new System.Windows.Forms.ToolStripButton();
-            this.mergePeakButton = new System.Windows.Forms.ToolStripButton();
-            this.sepPeakButton = new System.Windows.Forms.ToolStripButton();
             this.splitContainer1 = new System.Windows.Forms.SplitContainer();
             this.splitContainer2 = new System.Windows.Forms.SplitContainer();
             this.listBox1 = new System.Windows.Forms.ListBox();
             this.stripImage = new System.Windows.Forms.PictureBox();
             this.splitContainer3 = new System.Windows.Forms.SplitContainer();
+            this.toolStrip2 = new System.Windows.Forms.ToolStrip();
+            this.addPeakButton = new System.Windows.Forms.ToolStripButton();
+            this.removePeakButton = new System.Windows.Forms.ToolStripButton();
+            this.mergePeakButton = new System.Windows.Forms.ToolStripButton();
+            this.sepPeakButton = new System.Windows.Forms.ToolStripButton();
             this.chart1 = new System.Windows.Forms.DataVisualization.Charting.Chart();
             this.rfList = new System.Windows.Forms.ListView();
             this.Rf = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
             this.volume = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
+            this.showRf = new System.Windows.Forms.CheckBox();
+            this.showVol = new System.Windows.Forms.CheckBox();
             this.toolStrip1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.splitContainer1)).BeginInit();
             this.splitContainer1.Panel1.SuspendLayout();
@@ -74,6 +77,7 @@
             this.splitContainer3.Panel1.SuspendLayout();
             this.splitContainer3.Panel2.SuspendLayout();
             this.splitContainer3.SuspendLayout();
+            this.toolStrip2.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.chart1)).BeginInit();
             this.SuspendLayout();
             // 
@@ -85,11 +89,7 @@
             this.toolStripDropDownButton2,
             this.baselineMenu,
             this.toolStripButton1,
-            this.toolStripButton2,
-            this.addPeakButton,
-            this.removePeakButton,
-            this.mergePeakButton,
-            this.sepPeakButton});
+            this.toolStripButton2});
             this.toolStrip1.Location = new System.Drawing.Point(0, 0);
             this.toolStrip1.Name = "toolStrip1";
             this.toolStrip1.Size = new System.Drawing.Size(641, 27);
@@ -216,46 +216,6 @@
             this.toolStripButton2.Text = "toolStripButton2";
             this.toolStripButton2.Click += new System.EventHandler(this.toolStripButton2_Click);
             // 
-            // addPeakButton
-            // 
-            this.addPeakButton.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
-            this.addPeakButton.Image = ((System.Drawing.Image)(resources.GetObject("addPeakButton.Image")));
-            this.addPeakButton.ImageTransparentColor = System.Drawing.Color.Magenta;
-            this.addPeakButton.Name = "addPeakButton";
-            this.addPeakButton.Size = new System.Drawing.Size(24, 24);
-            this.addPeakButton.Text = "toolStripButton3";
-            this.addPeakButton.Click += new System.EventHandler(this.addPeakButton_Click);
-            // 
-            // removePeakButton
-            // 
-            this.removePeakButton.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
-            this.removePeakButton.Image = ((System.Drawing.Image)(resources.GetObject("removePeakButton.Image")));
-            this.removePeakButton.ImageTransparentColor = System.Drawing.Color.Magenta;
-            this.removePeakButton.Name = "removePeakButton";
-            this.removePeakButton.Size = new System.Drawing.Size(24, 24);
-            this.removePeakButton.Text = "removePeakBtn";
-            this.removePeakButton.Click += new System.EventHandler(this.removePeakButton_Click);
-            // 
-            // mergePeakButton
-            // 
-            this.mergePeakButton.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
-            this.mergePeakButton.Image = ((System.Drawing.Image)(resources.GetObject("mergePeakButton.Image")));
-            this.mergePeakButton.ImageTransparentColor = System.Drawing.Color.Magenta;
-            this.mergePeakButton.Name = "mergePeakButton";
-            this.mergePeakButton.Size = new System.Drawing.Size(24, 24);
-            this.mergePeakButton.Text = "toolStripButton3";
-            this.mergePeakButton.Click += new System.EventHandler(this.mergePeakButton_Click);
-            // 
-            // sepPeakButton
-            // 
-            this.sepPeakButton.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
-            this.sepPeakButton.Image = ((System.Drawing.Image)(resources.GetObject("sepPeakButton.Image")));
-            this.sepPeakButton.ImageTransparentColor = System.Drawing.Color.Magenta;
-            this.sepPeakButton.Name = "sepPeakButton";
-            this.sepPeakButton.Size = new System.Drawing.Size(24, 24);
-            this.sepPeakButton.Text = "toolStripButton4";
-            this.sepPeakButton.Click += new System.EventHandler(this.sepPeakButton_Click);
-            // 
             // splitContainer1
             // 
             this.splitContainer1.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
@@ -306,7 +266,7 @@
             this.listBox1.Location = new System.Drawing.Point(2, 4);
             this.listBox1.Margin = new System.Windows.Forms.Padding(2);
             this.listBox1.Name = "listBox1";
-            this.listBox1.Size = new System.Drawing.Size(138, 212);
+            this.listBox1.Size = new System.Drawing.Size(138, 264);
             this.listBox1.TabIndex = 0;
             this.listBox1.SelectedIndexChanged += new System.EventHandler(this.listView1_SelectedIndexChanged);
             // 
@@ -318,7 +278,7 @@
             this.stripImage.Location = new System.Drawing.Point(2, 2);
             this.stripImage.Margin = new System.Windows.Forms.Padding(2);
             this.stripImage.Name = "stripImage";
-            this.stripImage.Size = new System.Drawing.Size(493, 272);
+            this.stripImage.Size = new System.Drawing.Size(495, 272);
             this.stripImage.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
             this.stripImage.TabIndex = 2;
             this.stripImage.TabStop = false;
@@ -336,10 +296,13 @@
             // 
             // splitContainer3.Panel1
             // 
+            this.splitContainer3.Panel1.Controls.Add(this.toolStrip2);
             this.splitContainer3.Panel1.Controls.Add(this.chart1);
             // 
             // splitContainer3.Panel2
             // 
+            this.splitContainer3.Panel2.Controls.Add(this.showVol);
+            this.splitContainer3.Panel2.Controls.Add(this.showRf);
             this.splitContainer3.Panel2.Controls.Add(this.rfList);
             this.splitContainer3.Panel2.Paint += new System.Windows.Forms.PaintEventHandler(this.splitContainer3_Panel2_Paint);
             this.splitContainer3.Size = new System.Drawing.Size(641, 194);
@@ -347,25 +310,83 @@
             this.splitContainer3.SplitterWidth = 3;
             this.splitContainer3.TabIndex = 0;
             // 
+            // toolStrip2
+            // 
+            this.toolStrip2.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
+            | System.Windows.Forms.AnchorStyles.Right)));
+            this.toolStrip2.Dock = System.Windows.Forms.DockStyle.None;
+            this.toolStrip2.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
+            this.addPeakButton,
+            this.removePeakButton,
+            this.mergePeakButton,
+            this.sepPeakButton});
+            this.toolStrip2.LayoutStyle = System.Windows.Forms.ToolStripLayoutStyle.VerticalStackWithOverflow;
+            this.toolStrip2.Location = new System.Drawing.Point(446, 3);
+            this.toolStrip2.Name = "toolStrip2";
+            this.toolStrip2.Size = new System.Drawing.Size(24, 103);
+            this.toolStrip2.TabIndex = 1;
+            this.toolStrip2.Text = "toolStrip2";
+            this.toolStrip2.ItemClicked += new System.Windows.Forms.ToolStripItemClickedEventHandler(this.toolStrip2_ItemClicked);
+            // 
+            // addPeakButton
+            // 
+            this.addPeakButton.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
+            this.addPeakButton.Image = ((System.Drawing.Image)(resources.GetObject("addPeakButton.Image")));
+            this.addPeakButton.ImageTransparentColor = System.Drawing.Color.Magenta;
+            this.addPeakButton.Name = "addPeakButton";
+            this.addPeakButton.Size = new System.Drawing.Size(22, 20);
+            this.addPeakButton.Text = "toolStripButton3";
+            this.addPeakButton.Click += new System.EventHandler(this.addPeakButton_Click);
+            // 
+            // removePeakButton
+            // 
+            this.removePeakButton.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
+            this.removePeakButton.Image = ((System.Drawing.Image)(resources.GetObject("removePeakButton.Image")));
+            this.removePeakButton.ImageTransparentColor = System.Drawing.Color.Magenta;
+            this.removePeakButton.Name = "removePeakButton";
+            this.removePeakButton.Size = new System.Drawing.Size(22, 20);
+            this.removePeakButton.Text = "removePeakBtn";
+            this.removePeakButton.Click += new System.EventHandler(this.removePeakButton_Click);
+            // 
+            // mergePeakButton
+            // 
+            this.mergePeakButton.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
+            this.mergePeakButton.Image = ((System.Drawing.Image)(resources.GetObject("mergePeakButton.Image")));
+            this.mergePeakButton.ImageTransparentColor = System.Drawing.Color.Magenta;
+            this.mergePeakButton.Name = "mergePeakButton";
+            this.mergePeakButton.Size = new System.Drawing.Size(22, 20);
+            this.mergePeakButton.Text = "toolStripButton3";
+            this.mergePeakButton.Click += new System.EventHandler(this.mergePeakButton_Click);
+            // 
+            // sepPeakButton
+            // 
+            this.sepPeakButton.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
+            this.sepPeakButton.Image = ((System.Drawing.Image)(resources.GetObject("sepPeakButton.Image")));
+            this.sepPeakButton.ImageTransparentColor = System.Drawing.Color.Magenta;
+            this.sepPeakButton.Name = "sepPeakButton";
+            this.sepPeakButton.Size = new System.Drawing.Size(22, 20);
+            this.sepPeakButton.Text = "toolStripButton4";
+            this.sepPeakButton.Click += new System.EventHandler(this.sepPeakButton_Click);
+            // 
             // chart1
             // 
             this.chart1.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
             | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
-            chartArea1.AxisX.LabelStyle.Enabled = false;
-            chartArea1.Name = "ChartArea1";
-            this.chart1.ChartAreas.Add(chartArea1);
-            legend1.Name = "Legend1";
-            this.chart1.Legends.Add(legend1);
+            chartArea3.AxisX.LabelStyle.Enabled = false;
+            chartArea3.Name = "ChartArea1";
+            this.chart1.ChartAreas.Add(chartArea3);
+            legend3.Name = "Legend1";
+            this.chart1.Legends.Add(legend3);
             this.chart1.Location = new System.Drawing.Point(2, 2);
             this.chart1.Margin = new System.Windows.Forms.Padding(2);
             this.chart1.Name = "chart1";
-            series1.ChartArea = "ChartArea1";
-            series1.ChartType = System.Windows.Forms.DataVisualization.Charting.SeriesChartType.FastLine;
-            series1.Legend = "Legend1";
-            series1.Name = "Series1";
-            this.chart1.Series.Add(series1);
-            this.chart1.Size = new System.Drawing.Size(443, 189);
+            series3.ChartArea = "ChartArea1";
+            series3.ChartType = System.Windows.Forms.DataVisualization.Charting.SeriesChartType.FastLine;
+            series3.Legend = "Legend1";
+            series3.Name = "Series1";
+            this.chart1.Series.Add(series3);
+            this.chart1.Size = new System.Drawing.Size(440, 189);
             this.chart1.TabIndex = 0;
             this.chart1.Text = "chart1";
             this.chart1.Click += new System.EventHandler(this.chart1_Click);
@@ -383,13 +404,14 @@
             this.Rf,
             this.volume});
             this.rfList.HideSelection = false;
-            this.rfList.Location = new System.Drawing.Point(3, 3);
+            this.rfList.Location = new System.Drawing.Point(3, 30);
             this.rfList.Margin = new System.Windows.Forms.Padding(2);
             this.rfList.Name = "rfList";
-            this.rfList.Size = new System.Drawing.Size(165, 188);
+            this.rfList.Size = new System.Drawing.Size(167, 161);
             this.rfList.TabIndex = 0;
             this.rfList.UseCompatibleStateImageBehavior = false;
             this.rfList.View = System.Windows.Forms.View.Details;
+            this.rfList.SelectedIndexChanged += new System.EventHandler(this.rfList_SelectedIndexChanged);
             // 
             // Rf
             // 
@@ -400,6 +422,32 @@
             // 
             this.volume.Text = "Peak Volume";
             this.volume.Width = 75;
+            // 
+            // showRf
+            // 
+            this.showRf.Appearance = System.Windows.Forms.Appearance.Button;
+            this.showRf.AutoSize = true;
+            this.showRf.Checked = true;
+            this.showRf.CheckState = System.Windows.Forms.CheckState.Checked;
+            this.showRf.Location = new System.Drawing.Point(3, 3);
+            this.showRf.Name = "showRf";
+            this.showRf.Size = new System.Drawing.Size(84, 23);
+            this.showRf.TabIndex = 1;
+            this.showRf.Text = "Mark Rf value";
+            this.showRf.UseVisualStyleBackColor = true;
+            this.showRf.CheckedChanged += new System.EventHandler(this.showRf_CheckedChanged);
+            // 
+            // showVol
+            // 
+            this.showVol.Appearance = System.Windows.Forms.Appearance.Button;
+            this.showVol.AutoSize = true;
+            this.showVol.Location = new System.Drawing.Point(86, 3);
+            this.showVol.Name = "showVol";
+            this.showVol.Size = new System.Drawing.Size(79, 23);
+            this.showVol.TabIndex = 2;
+            this.showVol.Text = "Mark Volume";
+            this.showVol.UseVisualStyleBackColor = true;
+            this.showVol.CheckedChanged += new System.EventHandler(this.showVol_CheckedChanged);
             // 
             // DataForm2
             // 
@@ -425,9 +473,13 @@
             this.splitContainer2.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.stripImage)).EndInit();
             this.splitContainer3.Panel1.ResumeLayout(false);
+            this.splitContainer3.Panel1.PerformLayout();
             this.splitContainer3.Panel2.ResumeLayout(false);
+            this.splitContainer3.Panel2.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.splitContainer3)).EndInit();
             this.splitContainer3.ResumeLayout(false);
+            this.toolStrip2.ResumeLayout(false);
+            this.toolStrip2.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.chart1)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
@@ -460,9 +512,12 @@
         private System.Windows.Forms.ToolStripDropDownButton baselineMenu;
         private System.Windows.Forms.ToolStripMenuItem enableToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem displayToolStripMenuItem;
+        private System.Windows.Forms.ToolStrip toolStrip2;
         private System.Windows.Forms.ToolStripButton addPeakButton;
-        private System.Windows.Forms.ToolStripButton removePeakButton;
         private System.Windows.Forms.ToolStripButton mergePeakButton;
         private System.Windows.Forms.ToolStripButton sepPeakButton;
+        private System.Windows.Forms.ToolStripButton removePeakButton;
+        private System.Windows.Forms.CheckBox showVol;
+        private System.Windows.Forms.CheckBox showRf;
     }
 }

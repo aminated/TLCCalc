@@ -234,6 +234,7 @@ namespace TLCCalc
         {
             double[] spec = activeStrip().area.getSpectrum();
             int[] peaks = editor.getPeakLocs();
+            List<Peak> peak_data = editor.peaks;
             Series s = new Series("Peaks");
             try
             {
@@ -242,21 +243,47 @@ namespace TLCCalc
 
             }
             catch { }
+
+            Tuple<int, double>[] ts = editor.getIntegrals(detector.baseline);
+            double sum = 0;
+            foreach (var t in ts)
+            {
+                sum += t.Item2;
+            }
+
             s.ChartType = SeriesChartType.Point;
             s.MarkerStyle = MarkerStyle.None;
             s.MarkerColor = Color.Blue;
             s.MarkerSize = 20;
-            foreach (int p in peaks)
+            foreach (Tuple<int, double> t in ts)
             {
+
+                int p = t.Item1;
+                double v = t.Item2;
+
                 int idx = s.Points.AddXY((double)p / (double)specLength, spec[p]);
-                
-                s.Points[idx].Label = ((double)p / (double)specLength).ToString("F2");
+                string rF = ((double)p / (double)specLength).ToString("F2");
+                string volume = (Math.Round(t.Item2 * 1000 / sum) / 10).ToString() + "%";
+                string label = "";
+                if (showRf.Checked)
+                {
+                    label = label + rF;
+                }
+                if(showRf.Checked && showVol.Checked)
+                {
+                    label = label + " | ";
+                }
+                if (showVol.Checked)
+                {
+                    label = label + volume;
+                }
+                s.Points[idx].Label = label;
                 s.Points[idx].MarkerImage = "C:/Users/Amy/Pictures/blueup1.png";
-                
+
             }
             chart1.Series.Add(s);
             chart1.Update();
-            Tuple<int, double>[] ts = editor.getIntegrals(detector.baseline);
+
             rfList.Items.Clear();
             Series s2 = new Series("Peak Bounds");
             chart1.Series.Remove(s2);
@@ -279,11 +306,7 @@ namespace TLCCalc
             }
             chart1.Series.Add(s2);
             chart1.Update();
-            double sum = 0;
-            foreach (var t in ts)
-            {
-                sum += t.Item2;
-            }
+
             foreach (Tuple<int, double> t in ts)
             {
                 string[] strs = { (Math.Round((double)t.Item1 * 100 / (double)specLength) / 100).ToString(), (Math.Round(t.Item2 * 1000 / sum) / 10).ToString() + "%" };
@@ -728,6 +751,26 @@ namespace TLCCalc
             {
                 Action = MouseAction.SepPeak;
             }
+        }
+
+        private void toolStrip2_ItemClicked(object sender, ToolStripItemClickedEventArgs e)
+        {
+
+        }
+
+        private void rfList_SelectedIndexChanged(object sender, EventArgs e)
+        {
+
+        }
+
+        private void showRf_CheckedChanged(object sender, EventArgs e)
+        {
+
+        }
+
+        private void showVol_CheckedChanged(object sender, EventArgs e)
+        {
+
         }
     }
 }

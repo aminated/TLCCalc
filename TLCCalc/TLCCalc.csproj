@@ -70,6 +70,7 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Graph.cs" />
     <Compile Include="PeakEditor.cs" />
     <Compile Include="Interpolator.cs" />
     <Compile Include="PeakDetector.cs" />
