@@ -14,10 +14,11 @@ using Cursor = System.Windows.Forms.DataVisualization.Charting.Cursor;
 
 namespace TLCCalc
 {
-    public partial class DataForm2 : Form
+    public partial class DataForm2 : Form, SettingsListener
     {
         int specLength;
-
+        SettingsManager manager;
+        SettingsForm settingsForm;
         public RectangleF GetRectangeOnImage(PictureBox p, Rectangle selectionRect)
         {
             var method = typeof(PictureBox).GetMethod("ImageRectangleFromSizeMode",
@@ -31,6 +32,29 @@ namespace TLCCalc
             r2.Offset(-imageRect.X, -imageRect.Y);
             return new RectangleF(r2.X * cx, r2.Y * cy, r2.Width * cx, r2.Height * cy);
         }
+        public Color getImageSample(Point p)
+        {
+            Rectangle r = new Rectangle(p.X - 2, p.Y - 2, 4, 4);
+            Rectangle imR = Rectangle.Round(GetRectangeOnImage(stripImage, r));
+            double avgR = 0, avgG = 0, avgB = 0;
+            int startx = activeStrip().area.aoi.X;
+            int starty = activeStrip().area.aoi.Y;
+            double denom = 0;
+            for(int x=imR.X ; x<(imR.X+imR.Width) ; x++)
+            {
+                for (int y = imR.Y; y < (imR.Y + imR.Height); y++)
+                {
+                    
+                    Color c = activeStrip().area.getColor(x-startx, y-starty);
+                    avgR += c.R;
+                    avgB += c.B;
+                    avgG += c.G;
+                    denom += 1;
+                }
+
+            }
+            return Color.FromArgb((int) (avgR / denom), (int) (avgG / denom),(int) (avgB / denom));
+        }
         public enum MouseAction
         {
             None,
@@ -42,6 +66,16 @@ namespace TLCCalc
         public bool selectingPeak = false;
         public double peakSelectionStart = 0.0;
 
+        
+        bool pickingColor = false;
+        public void pickColor(Point pt)
+        {
+            
+        }
+        public void onSettingsUpdated(SettingsManager m)
+        {
+            DefaultMetric = m.Metric;
+        }
 
         public Image iconBoundLeft;
         public Image iconBoundRight;
@@ -82,14 +116,7 @@ namespace TLCCalc
             }
         }
         
-        public struct SelectionState
-        {
-            int leftBound;
-            int rightBound;
-            bool selectingPeak;
-            
 
-        }
         private MouseAction _action = MouseAction.None;
         public List<ToolStripButton> buttons = new List<ToolStripButton>();
         public void clearButtons()
@@ -145,6 +172,39 @@ namespace TLCCalc
 
             }
         }
+        ColorMetric _defaultMetric = null;
+        public ColorMetric DefaultMetric
+        {
+            get
+            {
+                if (_defaultMetric == null)
+                    return new BrightnessMetric();
+                else
+                {
+                    return _defaultMetric;
+                }
+            }
+            set
+            {
+                _defaultMetric = value;
+                recalcWithMetric(value);
+            }
+        }
+
+        private void clearColorChecked()
+        {
+
+        }
+        private void recalcWithMetric(ColorMetric m)
+        {
+            TLCAoi area = activeStrip().area;
+            if (area != null)
+            {
+                area.metric = m;
+                updateGraph();
+            }
+        }
+
         Boolean selectionUnlocked = false;
          Boolean selectingAOI = false;
         public Rectangle AOI;
@@ -213,6 +273,8 @@ namespace TLCCalc
 
         public void updateGraph()
         {
+            activeStrip().area.metric = DefaultMetric;
+
             double[] spectrum = activeStrip().area.getSpectrum();
             specLength = spectrum.Length; 
             chart1.Series.Clear();
@@ -288,10 +350,11 @@ namespace TLCCalc
             Series s2 = new Series("Peak Bounds");
             chart1.Series.Remove(s2);
 
-            s2.ChartType = SeriesChartType.Line;
+            s2.ChartType = SeriesChartType.Point;
             s2.MarkerStyle = MarkerStyle.Square;
             s2.MarkerSize = 5;
             s2.MarkerColor = Color.OrangeRed;
+            
             s2.Color = Color.OrangeRed;
             foreach (Peak p in editor.peaks)
             {
@@ -350,10 +413,10 @@ namespace TLCCalc
             Pen greenPen = new Pen(Color.Green);
 
             // Set the width to 6.
-            greenPen.Width = 3.0F;
+            greenPen.Width = 2.0F;
 
             // Set the DashCap to round.
-            greenPen.DashCap = System.Drawing.Drawing2D.DashCap.Round;
+            greenPen.DashCap = System.Drawing.Drawing2D.DashCap.Flat;
 
             // Create a custom dash pattern.
             greenPen.DashPattern = new float[] { 2.0F, 1.0F, 0.5F, 1.5F };
@@ -426,6 +489,8 @@ namespace TLCCalc
                 if(AOI.Width > 1) { 
                  selectingAOI = false;
                  activeStrip().setAOI(AOI);
+                    activeStrip().area.metric = DefaultMetric;
+
                  update();
                  this.Text = AOI.ToString();
                 }
@@ -650,6 +715,13 @@ namespace TLCCalc
             {
                 buttons.Add(btn);
             }
+            manager = new SettingsManager();
+            manager.addListener(this);
+            settingsForm = new SettingsForm();
+            settingsForm.Manager = manager;
+            manager.addListener(settingsForm);
+            settingsForm.Show();
+
         }
 
         private void chart1_Paint(object sender, PaintEventArgs e)
@@ -770,6 +842,94 @@ namespace TLCCalc
 
         private void showVol_CheckedChanged(object sender, EventArgs e)
         {
+
+        }
+
+        private void colorVec_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void colorBrightness_Click(object sender, EventArgs e)
+        {
+            manager.ColorFiltering = false;
+            //DefaultMetric = new BrightnessMetric();
+        }
+
+        private void colorRed_Click(object sender, EventArgs e)
+        {
+            manager.ColorFiltering = true;
+
+            HueFilterMetric m = new HueFilterMetric(Color.Red);
+            m.HueTolerance = 50;
+            
+        }
+
+        private void colorGreen_Click(object sender, EventArgs e)
+        {
+            manager.ColorFiltering = true;
+
+            //HueFilterMetric m = new HueFilterMetric( Color.FromArgb(47,99,83) );
+            HueFilterMetric m = new HueFilterMetric(Color.Green);
+
+            m.HueTolerance = 50;
+            DefaultMetric = m;
+        }
+
+        private void colorYellow_Click(object sender, EventArgs e)
+        {
+            manager.ColorFiltering = true;
+
+            HueFilterMetric m =  new HueFilterMetric(Color.FromArgb(243,212,90));
+            m.HueTolerance = 10;
+            DefaultMetric = m;
+        }
+
+        private void colorVecRed_Click(object sender, EventArgs e)
+        {
+            DefaultMetric = new ColorDirectionalMetric(ColorDistanceMetric.baselineFromAOI(activeStrip().area), Color.Red);
+        }
+
+        private void colorVecGreen_Click(object sender, EventArgs e)
+        {
+            DefaultMetric = new ColorDirectionalMetric(ColorDistanceMetric.baselineFromAOI(activeStrip().area), Color.Green);
+        }
+
+        private void colorVecYellow_Click(object sender, EventArgs e)
+        {
+            DefaultMetric = new ColorDirectionalMetric(ColorDistanceMetric.baselineFromAOI(activeStrip().area), Color.Yellow);
+        }
+
+        private void stripImage_Click(object sender, EventArgs e)
+        {
+          
+        }
+
+        private void pickColorToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            manager.PickingColor = true;
+        }
+
+        private void stripImage_MouseClick(object sender, MouseEventArgs e)
+        {
+            if (manager.PickingColor)
+            {
+                manager.FilterColor = getImageSample(e.Location);
+                manager.PickingColor = false;
+            }
+        }
+
+        private void exportGraphAndAOIToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            var area = chart1.ChartAreas[0];
+            double imageWidth = area.Position.Width * chart1.Width;
+            double chartHeight = area.Position.Height * chart1.Height;
+
+            double aoiScaleFactor =  imageWidth / activeStrip().area.width;
+
+            double imageHeight = area.Position.Height + (activeStrip().area.height * aoiScaleFactor);
+
+            Bitmap b = new Bitmap((int)imageWidth, (int)imageHeight);
 
         }
     }

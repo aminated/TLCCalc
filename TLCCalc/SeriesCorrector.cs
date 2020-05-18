@@ -5,7 +5,19 @@ using System.Text;
 using System.Threading.Tasks;
 using MathNet.Numerics.IntegralTransforms;
 namespace TLCCalc
-{   
+{
+    public static class Tools
+    {
+        public static double clamp(double x, double min, double max)
+        {
+            if (x > max)
+                return max;
+            if (x < min)
+                return min;
+            return x;
+        }
+    }
+    
     interface SeriesCorrector
     {
         double[] correct(double[] input);
@@ -34,6 +46,7 @@ namespace TLCCalc
                 data = s.correct(data);
             }
             return data;
+            
         }
         public MultiCorrector then(SeriesCorrector n)
         {
@@ -63,6 +76,15 @@ namespace TLCCalc
 
         }
     }
+    /*
+    class AverageCorrector : SeriesCorrector
+    {
+        int window = 1;
+        int clamp(int size)
+        {
+            return 
+        }
+    } */
     /*
     public class FourierCorrector : SeriesCorrector
     {

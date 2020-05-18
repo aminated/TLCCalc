@@ -99,9 +99,15 @@ namespace TLCCalc
             return x > this.Left && x < this.Right;
         }
     }
+    public interface Baseline
+    {
+        void addPoint(Pt p);
+        double at(int x);
+        
+    }
     // A Baseline is a curve defined by a set of low points. 
     // Currently, it interpolates between the points using a cubic spline. 
-    public class Baseline
+    public class SplineBaseline : Baseline
     {
         public double[] spec;
         public SortedList<int, Pt> lowPoints;
@@ -119,7 +125,7 @@ namespace TLCCalc
             }
             interpolator = new SplineInterpolator(points);
         }
-        public Baseline(double[] spec)
+        public SplineBaseline(double[] spec)
         {
             this.spec = spec;
             lowPoints = new SortedList<int, Pt>();
@@ -140,6 +146,20 @@ namespace TLCCalc
             return interpolator.GetValue(x);
         }
     }
+    public class FlatBaseline : Baseline
+    {
+        public void addPoint(Pt p)
+        {
+            // Do nothing.
+        }
+        public double at(int x)
+        {
+            return 0.0;
+        }
+    }
+    public class LeastSquaresBaseline
+    {
+    }
     public class PeakDetector
     {
         public List<Peak> peaks;
@@ -151,9 +171,9 @@ namespace TLCCalc
         public SortedList<double, Peak> lowByProminence = new SortedList<double, Peak>();
         public SortedList<double, Peak> lowByIsolation = new SortedList<double, Peak>();
         
-        public int lowPointThreshold = 6;
-        public int peakNumThreshold = 10;
-        public double peakProminenceThreshold = 0.10;
+        public int lowPointThreshold = 4;
+        public int peakNumThreshold = 8;
+        public double peakProminenceThreshold = 0.20;
         public double[] spec;
         public Baseline baseline;
 
@@ -499,12 +519,14 @@ namespace TLCCalc
             return pts.ToArray();
         }
 
-        public PeakDetector(double[] spectrum)
+        public PeakDetector(double[] spectrum, double peakProminenceThreshold = 0.20, int lowPointThreshold = 4, int peakNumThreshold = 8)
         {
-            
+            this.peakProminenceThreshold = peakProminenceThreshold;
+            this.lowPointThreshold = lowPointThreshold;
+            this.peakNumThreshold = peakNumThreshold;
             lowKeypoints = new List<Peak>();
             keyPeaks = new List<Peak>();
-            baseline = new Baseline(spectrum);
+            baseline = new SplineBaseline(spectrum);
             spec = spectrum;
             // Stage 1: Identify ALL local min and max points
             lowPoints = getLocalMins();

@@ -135,7 +135,25 @@ namespace TLCCalc
             // Unlock the bits.
             image.UnlockBits(bmpData);
         }
-    
+        public Color getColor(int x, int y)
+        {
+            int offset = (( y) * bmpData.Stride) + (x) * 3;
+            return Color.FromArgb(pixels[offset + 2],
+                                  pixels[offset + 1],
+                                  pixels[offset]);
+
+
+        }
+        public void setColor(int x, int y, Color c)
+        {
+            int offset = ((y) * bmpData.Stride) + (x) * 3;
+            pixels[offset + 2] = c.R;
+            pixels[offset + 1] = c.G;
+            pixels[offset] = c.B;
+
+
+        }
+
 
     }
    public class TLCAoi
@@ -146,8 +164,9 @@ namespace TLCCalc
         int startx = 0;
         int starty = 0;
         byte[] pixels;
-        ColorMetric metric;
+        public ColorMetric metric;
         public Rectangle aoi;
+        public double min;
         public TLCAoi(Bitmap img)
         {
             image = img;
@@ -170,6 +189,7 @@ namespace TLCCalc
             height = aoi.Height ;
             startx = aoi.X;
             starty = aoi.Y;
+            double min = 0;
             using (FastPixelRef pxlRef = new FastPixelRef(image))
             {
                 pixels = new byte[pxlRef.bytes];
@@ -179,12 +199,12 @@ namespace TLCCalc
             }
             metric = new BrightnessMetric();
         }
-        Color getColor(int x, int y)
+        public Color getColor(int x, int y)
         {
             int offset = ((starty+y)*bmpData.Stride) + (startx+x) * 3;
-            return Color.FromArgb(pixels[offset],
+            return Color.FromArgb(pixels[offset + 2],
                                   pixels[offset + 1],
-                                  pixels[offset + 2]);
+                                  pixels[offset]);
 
 
         }
@@ -192,6 +212,7 @@ namespace TLCCalc
         {
             SeriesCorrector c = new DynamicRangeCorrector();
             double[] output = new double[width];
+            min = findNonzeroMin();
             for(int x = 0; x < width; x++)
             {
                 output[x] = getIntegralValue(x);
@@ -200,14 +221,36 @@ namespace TLCCalc
             return output;
 
         }
+        public double findNonzeroMin()
+        {
+            double min = 1000;
+            for (int x = 0; x < width; x++)
+            {
+                for (int y = 0; y < height; y++)
+                {
+                    double val = metric.measure(getColor(x, y));
+                    if(val !=0 && val < min)
+                    {
+                        min = val;
+                    }
+                }
+            }
+            return min;
+        }
         public double getIntegralValue(int offset)
         {
             Debug.Assert(offset < width);
             double sum = 0;
             double denom = height;
-            for(int y = 0; y < height; y++)
+
+            for (int y = 0; y < height; y++)
             {
-                sum += metric.measure(getColor(offset, y)) / denom;
+                double val = metric.measure(getColor(offset, y));
+                if(val == 0)
+                {
+                    val = min;
+                }
+                sum += val / denom;
             }
             return sum;
 
@@ -222,7 +265,7 @@ namespace TLCCalc
         public String name { get; set; }
         public String fileName { get; private set; }
         public Bitmap image { get; private set; }
-        public TLCAoi area;
+        public TLCAoi area = null;
         public List<TLCAoi> areas;
         Rectangle aoi;
         public void update()
