@@ -29,24 +29,27 @@
         private void InitializeComponent()
         {
             this.ColorMetricGroup = new System.Windows.Forms.GroupBox();
+            this.textBox1 = new System.Windows.Forms.TextBox();
+            this.colorEnable = new System.Windows.Forms.CheckBox();
+            this.label2 = new System.Windows.Forms.Label();
+            this.toleranceSlider = new System.Windows.Forms.TrackBar();
+            this.button1 = new System.Windows.Forms.Button();
+            this.label1 = new System.Windows.Forms.Label();
+            this.btnPickColor = new System.Windows.Forms.Button();
             this.PeakDetectionGroup = new System.Windows.Forms.GroupBox();
             this.SeriesCorrectionGroup = new System.Windows.Forms.GroupBox();
             this.ColorPicker = new System.Windows.Forms.ColorDialog();
-            this.btnPickColor = new System.Windows.Forms.Button();
-            this.label1 = new System.Windows.Forms.Label();
-            this.button1 = new System.Windows.Forms.Button();
-            this.toleranceSlider = new System.Windows.Forms.TrackBar();
-            this.label2 = new System.Windows.Forms.Label();
             this.btnApply = new System.Windows.Forms.Button();
             this.checkAutoApply = new System.Windows.Forms.CheckBox();
-            this.colorEnable = new System.Windows.Forms.CheckBox();
-            this.textBox1 = new System.Windows.Forms.TextBox();
+            this.pictureBox1 = new System.Windows.Forms.PictureBox();
             this.ColorMetricGroup.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.toleranceSlider)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).BeginInit();
             this.SuspendLayout();
             // 
             // ColorMetricGroup
             // 
+            this.ColorMetricGroup.Controls.Add(this.pictureBox1);
             this.ColorMetricGroup.Controls.Add(this.textBox1);
             this.ColorMetricGroup.Controls.Add(this.colorEnable);
             this.ColorMetricGroup.Controls.Add(this.label2);
@@ -60,6 +63,73 @@
             this.ColorMetricGroup.TabIndex = 0;
             this.ColorMetricGroup.TabStop = false;
             this.ColorMetricGroup.Text = "Color Metric";
+            // 
+            // textBox1
+            // 
+            this.textBox1.Location = new System.Drawing.Point(277, 40);
+            this.textBox1.Name = "textBox1";
+            this.textBox1.Size = new System.Drawing.Size(100, 20);
+            this.textBox1.TabIndex = 6;
+            // 
+            // colorEnable
+            // 
+            this.colorEnable.AutoSize = true;
+            this.colorEnable.Location = new System.Drawing.Point(9, 19);
+            this.colorEnable.Name = "colorEnable";
+            this.colorEnable.Size = new System.Drawing.Size(125, 17);
+            this.colorEnable.TabIndex = 5;
+            this.colorEnable.Text = "Enable Color Filtering";
+            this.colorEnable.UseVisualStyleBackColor = true;
+            this.colorEnable.CheckedChanged += new System.EventHandler(this.colorEnable_CheckedChanged);
+            // 
+            // label2
+            // 
+            this.label2.AutoSize = true;
+            this.label2.Location = new System.Drawing.Point(6, 67);
+            this.label2.Name = "label2";
+            this.label2.Size = new System.Drawing.Size(58, 13);
+            this.label2.TabIndex = 4;
+            this.label2.Text = "Tolerance:";
+            // 
+            // toleranceSlider
+            // 
+            this.toleranceSlider.Location = new System.Drawing.Point(79, 67);
+            this.toleranceSlider.Maximum = 90;
+            this.toleranceSlider.Name = "toleranceSlider";
+            this.toleranceSlider.Size = new System.Drawing.Size(192, 45);
+            this.toleranceSlider.TabIndex = 3;
+            this.toleranceSlider.TickFrequency = 5;
+            this.toleranceSlider.Value = 10;
+            this.toleranceSlider.Scroll += new System.EventHandler(this.toleranceSlider_Scroll);
+            // 
+            // button1
+            // 
+            this.button1.Location = new System.Drawing.Point(160, 38);
+            this.button1.Name = "button1";
+            this.button1.Size = new System.Drawing.Size(111, 23);
+            this.button1.TabIndex = 2;
+            this.button1.Text = "Pick from Image";
+            this.button1.UseVisualStyleBackColor = true;
+            this.button1.Click += new System.EventHandler(this.button1_Click);
+            // 
+            // label1
+            // 
+            this.label1.AutoSize = true;
+            this.label1.Location = new System.Drawing.Point(6, 43);
+            this.label1.Name = "label1";
+            this.label1.Size = new System.Drawing.Size(67, 13);
+            this.label1.TabIndex = 1;
+            this.label1.Text = "Select Color:";
+            // 
+            // btnPickColor
+            // 
+            this.btnPickColor.Location = new System.Drawing.Point(79, 38);
+            this.btnPickColor.Name = "btnPickColor";
+            this.btnPickColor.Size = new System.Drawing.Size(75, 23);
+            this.btnPickColor.TabIndex = 0;
+            this.btnPickColor.Text = "Color";
+            this.btnPickColor.UseVisualStyleBackColor = true;
+            this.btnPickColor.Click += new System.EventHandler(this.btnPickColor_Click);
             // 
             // PeakDetectionGroup
             // 
@@ -83,55 +153,6 @@
             // 
             this.ColorPicker.Color = System.Drawing.Color.Red;
             // 
-            // btnPickColor
-            // 
-            this.btnPickColor.Location = new System.Drawing.Point(79, 38);
-            this.btnPickColor.Name = "btnPickColor";
-            this.btnPickColor.Size = new System.Drawing.Size(75, 23);
-            this.btnPickColor.TabIndex = 0;
-            this.btnPickColor.Text = "Color";
-            this.btnPickColor.UseVisualStyleBackColor = true;
-            this.btnPickColor.Click += new System.EventHandler(this.btnPickColor_Click);
-            // 
-            // label1
-            // 
-            this.label1.AutoSize = true;
-            this.label1.Location = new System.Drawing.Point(6, 43);
-            this.label1.Name = "label1";
-            this.label1.Size = new System.Drawing.Size(67, 13);
-            this.label1.TabIndex = 1;
-            this.label1.Text = "Select Color:";
-            // 
-            // button1
-            // 
-            this.button1.Location = new System.Drawing.Point(160, 38);
-            this.button1.Name = "button1";
-            this.button1.Size = new System.Drawing.Size(111, 23);
-            this.button1.TabIndex = 2;
-            this.button1.Text = "Pick from Image";
-            this.button1.UseVisualStyleBackColor = true;
-            this.button1.Click += new System.EventHandler(this.button1_Click);
-            // 
-            // toleranceSlider
-            // 
-            this.toleranceSlider.Location = new System.Drawing.Point(79, 67);
-            this.toleranceSlider.Maximum = 90;
-            this.toleranceSlider.Name = "toleranceSlider";
-            this.toleranceSlider.Size = new System.Drawing.Size(192, 45);
-            this.toleranceSlider.TabIndex = 3;
-            this.toleranceSlider.TickFrequency = 5;
-            this.toleranceSlider.Value = 10;
-            this.toleranceSlider.Scroll += new System.EventHandler(this.toleranceSlider_Scroll);
-            // 
-            // label2
-            // 
-            this.label2.AutoSize = true;
-            this.label2.Location = new System.Drawing.Point(6, 67);
-            this.label2.Name = "label2";
-            this.label2.Size = new System.Drawing.Size(58, 13);
-            this.label2.TabIndex = 4;
-            this.label2.Text = "Tolerance:";
-            // 
             // btnApply
             // 
             this.btnApply.Location = new System.Drawing.Point(173, 362);
@@ -153,23 +174,14 @@
             this.checkAutoApply.UseVisualStyleBackColor = true;
             this.checkAutoApply.CheckedChanged += new System.EventHandler(this.checkAutoApply_CheckedChanged);
             // 
-            // colorEnable
+            // pictureBox1
             // 
-            this.colorEnable.AutoSize = true;
-            this.colorEnable.Location = new System.Drawing.Point(9, 19);
-            this.colorEnable.Name = "colorEnable";
-            this.colorEnable.Size = new System.Drawing.Size(125, 17);
-            this.colorEnable.TabIndex = 5;
-            this.colorEnable.Text = "Enable Color Filtering";
-            this.colorEnable.UseVisualStyleBackColor = true;
-            this.colorEnable.CheckedChanged += new System.EventHandler(this.colorEnable_CheckedChanged);
-            // 
-            // textBox1
-            // 
-            this.textBox1.Location = new System.Drawing.Point(277, 40);
-            this.textBox1.Name = "textBox1";
-            this.textBox1.Size = new System.Drawing.Size(100, 20);
-            this.textBox1.TabIndex = 6;
+            this.pictureBox1.Location = new System.Drawing.Point(278, 67);
+            this.pictureBox1.Name = "pictureBox1";
+            this.pictureBox1.Size = new System.Drawing.Size(221, 29);
+            this.pictureBox1.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
+            this.pictureBox1.TabIndex = 7;
+            this.pictureBox1.TabStop = false;
             // 
             // SettingsForm
             // 
@@ -186,6 +198,7 @@
             this.ColorMetricGroup.ResumeLayout(false);
             this.ColorMetricGroup.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.toleranceSlider)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -206,5 +219,6 @@
         private System.Windows.Forms.CheckBox checkAutoApply;
         private System.Windows.Forms.CheckBox colorEnable;
         private System.Windows.Forms.TextBox textBox1;
+        private System.Windows.Forms.PictureBox pictureBox1;
     }
 }

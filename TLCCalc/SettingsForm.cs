@@ -50,6 +50,8 @@ namespace TLCCalc
             btnPickColor.BackColor = m.FilterColor;
             ColorPicker.Color = m.FilterColor;
             textBox1.Text = m.FilterColor.ToString();
+            pictureBox1.Image = manager.rangeDisplay;
+            pictureBox1.Invalidate();
         }
 
         private void button1_Click(object sender, EventArgs e)

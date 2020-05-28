@@ -4,10 +4,11 @@ using System.Drawing;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-
+using System.Runtime.InteropServices;
 
 namespace TLCCalc
 {
+   
     public interface SettingsListener
     {
         /// <summary>
@@ -22,17 +23,17 @@ namespace TLCCalc
         // Tools:
         List<SettingsListener> listeners = new List<SettingsListener>();
         public bool autoRefresh = false;
-        Bitmap rangeDisplay;
+        public Bitmap rangeDisplay;
         // Color settings 
         ColorMetric metric = new BrightnessMetric();
         bool colorFiltering = false;
         bool pickingColor = false;
         Color filterColor = Color.Yellow;
         double colorTolerance = 30;
-        double saturationCutoff = 0.01;
+        double saturationCutoff = 0.04;
         double peakBoundThreshold = 0.005;
         // TODO: SeriesCorrector settings - smoothing?
-
+        
         // Peak detecion settings
         double peakTheshold = 0.20;
         int peakCount = 8;
@@ -42,15 +43,35 @@ namespace TLCCalc
         // Tool functions:
         void generateRange()
         {
-            Bitmap bmp = new Bitmap(360, 20);
-            using(FastPixelRef img = new FastPixelRef(bmp) )
+            Bitmap bmp = new Bitmap(360, 50,
+            System.Drawing.Imaging.PixelFormat.Format24bppRgb);
+            double hue = filterColor.GetHue();
+            using (FastPixelRef img = new FastPixelRef(bmp) )
             {
+                for(int x = 0; x < 360; x++)
+                {
+                    double lightness;
+                    if (Program.modDistance(hue, x, 360.0) < colorTolerance)
+                    {
+                        lightness = 1.0;
+                    }
+                    else
+                    {
+                        lightness = 0.5;
+                    }
+                    Color c = Program.ColorFromHSV(x, 1.0, lightness);
+                   for (int y = 0; y < 50; y++)
+                    {
 
+                        img.setColor(x, y, c);
+                    }
+                }
             }
+            rangeDisplay = bmp;
         }
         public SettingsManager()
         {
-            
+            generateRange();
         }
         void buildMetric()
         {
@@ -78,12 +99,15 @@ namespace TLCCalc
         }
         public void refresh()
         {
-            foreach(SettingsListener l in listeners){
+            generateRange();
+
+            foreach (SettingsListener l in listeners){
                 l.onSettingsUpdated(this);
             }
         }
         public void valueChanged()
         {
+
             if (autoRefresh)
                 refresh();
         }

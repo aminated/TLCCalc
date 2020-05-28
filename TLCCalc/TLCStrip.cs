@@ -7,6 +7,7 @@ using System.Drawing;
 using System.Drawing.Imaging;
 using System.Diagnostics;
 using System.IO;
+
 namespace TLCCalc
 {   
     
@@ -210,7 +211,9 @@ namespace TLCCalc
         }
         public double[] getSpectrum()
         {
-            SeriesCorrector c = new DynamicRangeCorrector();
+            SeriesCorrector c = (new MultiCorrector()).then(
+                new DynamicRangeCorrector()).then(
+                new AverageCorrector(1));
             double[] output = new double[width];
             min = findNonzeroMin();
             for(int x = 0; x < width; x++)
@@ -267,7 +270,6 @@ namespace TLCCalc
         public Bitmap image { get; private set; }
         public TLCAoi area = null;
         public List<TLCAoi> areas;
-        Rectangle aoi;
         public void update()
         {
             area = new TLCAoi(this.image);

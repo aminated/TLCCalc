@@ -51,6 +51,7 @@ namespace TLCCalc
         public MultiCorrector then(SeriesCorrector n)
         {
             List<SeriesCorrector> pl = new List<SeriesCorrector>(pipeline);
+            pl.Add(n);
             return new MultiCorrector(pl);
         }
     }
@@ -76,15 +77,36 @@ namespace TLCCalc
 
         }
     }
-    /*
+    
     class AverageCorrector : SeriesCorrector
     {
         int window = 1;
-        int clamp(int size)
-        {
-            return 
+        public AverageCorrector(int window) {
+            this.window = window;
         }
-    } */
+        int clamp(int value, int min, int max) {
+            if (value > max) return max;
+            if (value < min) return min;
+            return value;
+        }
+
+        public double[] correct(double[] spec)
+        {
+            int len = spec.Length;
+            double[] newspec = new double[len];
+            for (int x = 0; x < len; x++) {
+                double sum = 0;
+                double denom = 0;
+                for (int i = clamp(x - window, 0, len - 1); i < clamp(x + window, 0, len-1); i++)
+                {
+                    sum += spec[i];
+                    denom += 1;
+                }
+                newspec[x] = sum / denom;
+            }
+            return newspec;
+        }
+    } 
     /*
     public class FourierCorrector : SeriesCorrector
     {

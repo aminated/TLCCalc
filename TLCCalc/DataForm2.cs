@@ -67,7 +67,6 @@ namespace TLCCalc
         public double peakSelectionStart = 0.0;
 
         
-        bool pickingColor = false;
         public void pickColor(Point pt)
         {
             
@@ -274,12 +273,16 @@ namespace TLCCalc
         public void updateGraph()
         {
             activeStrip().area.metric = DefaultMetric;
-
+            
             double[] spectrum = activeStrip().area.getSpectrum();
             specLength = spectrum.Length; 
             chart1.Series.Clear();
             Series s = new Series("Spectrum");
             s.ChartType = SeriesChartType.FastLine;
+
+            chart1.ChartAreas[0].AxisX.MajorGrid.LineColor = Color.LightGray;
+            chart1.ChartAreas[0].AxisY.MajorGrid.LineColor = Color.LightGray;
+
             double numPoints = spectrum.Length;
             for (int x = 0; x < numPoints; x++) {
                 s.Points.AddXY(x / numPoints, spectrum[x]);
@@ -340,6 +343,9 @@ namespace TLCCalc
                     label = label + volume;
                 }
                 s.Points[idx].Label = label;
+                s.Points[idx].Font = new Font(s.Points[idx].Font.FontFamily, 11,
+                s.Points[idx].Font.Style, s.Points[idx].Font.Unit);
+
                 s.Points[idx].MarkerImage = "C:/Users/Amy/Pictures/blueup1.png";
 
             }
@@ -922,14 +928,51 @@ namespace TLCCalc
         private void exportGraphAndAOIToolStripMenuItem_Click(object sender, EventArgs e)
         {
             var area = chart1.ChartAreas[0];
-            double imageWidth = area.Position.Width * chart1.Width;
-            double chartHeight = area.Position.Height * chart1.Height;
+            double innerWidth = chart1.Width *  ((area.Position.Width * (1.0 / 100.0)) * (area.InnerPlotPosition.Width * (1.0 / 100.0))) +10;
+            double innerHeight = chart1.Height * ((area.Position.Height * (1.0 / 100.0)) * (area.InnerPlotPosition.Height * (1.0 / 100.0))) +2;
 
-            double aoiScaleFactor =  imageWidth / activeStrip().area.width;
+            double innerX = (chart1.Width * (area.Position.X * (1.0/100.0))) + 
+                ((chart1.Width * area.Position.Width * (1.0 / 100.0)) *  area.InnerPlotPosition.X * (1.0/100.0));
+            double innerY = (chart1.Height * (area.Position.Y * (1.0 / 100.0))) +
+                ((chart1.Height * area.Position.Height * (1.0 / 100.0)) * area.InnerPlotPosition.Y * (1.0/100.0));
+            Rectangle innerBox = new Rectangle((int)innerX, (int)innerY, (int)innerWidth, (int)(innerHeight));
 
-            double imageHeight = area.Position.Height + (activeStrip().area.height * aoiScaleFactor);
+            double imageWidth = innerWidth;
+            //double chartHeight = area.Position.Height * (1.0/100.0) * chart1.Height * area.Inner;
+
+            double aoiScaleFactor =  (innerWidth-10) / activeStrip().area.width;
+            
+            double imageHeight = innerHeight + (activeStrip().area.height * aoiScaleFactor);
+            double aoiHeight = activeStrip().area.height * aoiScaleFactor;
 
             Bitmap b = new Bitmap((int)imageWidth, (int)imageHeight);
+            Bitmap chBmp = new Bitmap(chart1.Width, chart1.Height);
+            //Bitmap chBmp = new Bitmap((int)innerWidth, (int)innerHeight);
+
+            Bitmap aoi = activeStrip().image;
+
+            Rectangle graphRect = new Rectangle(0, 0, chart1.Width, chart1.Height);
+            Rectangle graphSourceRect = new Rectangle(0, 0, (int)innerWidth, (int)innerHeight);
+            Rectangle aoiRect = new Rectangle(0, 0, (int)imageWidth, (int)aoiHeight);
+            Rectangle graphDestRect = new Rectangle(0, (int)aoiHeight, (int)innerWidth, (int)innerHeight);
+            chart1.DrawToBitmap(chBmp, graphRect);
+            using(Graphics gr = Graphics.FromImage(b))
+            {
+                gr.DrawImage(chBmp, graphDestRect,innerBox, GraphicsUnit.Pixel);
+
+                gr.DrawImage(aoi, aoiRect, activeStrip().area.aoi, GraphicsUnit.Pixel);
+                
+            }
+            SaveFileDialog saveFileDialog1 = new SaveFileDialog();
+
+            saveFileDialog1.Filter = "PNG Image File|(*.png)";
+            saveFileDialog1.FilterIndex = 2;
+            saveFileDialog1.RestoreDirectory = true;
+
+            if (saveFileDialog1.ShowDialog() == DialogResult.OK)
+            {
+                b.Save(saveFileDialog1.FileName);
+            }
 
         }
     }

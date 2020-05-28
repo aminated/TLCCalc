@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using MathNet.Numerics.LinearRegression;
+using MathNet.Numerics;
 using System.Diagnostics;
 using Interpolation;
 namespace TLCCalc
@@ -112,6 +114,8 @@ namespace TLCCalc
         public double[] spec;
         public SortedList<int, Pt> lowPoints;
         protected SplineInterpolator interpolator;
+        protected QuadraticBaseline fit;
+       
         private void buildInterpolator()
         {
             if(lowPoints.Count < 2)
@@ -123,18 +127,21 @@ namespace TLCCalc
             {
                 points.Add(pair.Key, spec[pair.Key]);
             }
+            points.Add(0, fit.at(0));
+            points.Add(spec.Length+1, fit.at(spec.Length));
             interpolator = new SplineInterpolator(points);
         }
         public SplineBaseline(double[] spec)
         {
             this.spec = spec;
+            this.fit = new QuadraticBaseline(spec);
             lowPoints = new SortedList<int, Pt>();
-            addPoint(new Pt(0));
-            addPoint(new Pt(spec.Length - 1));
+
         }
         public void addPoint(Pt point)
         {
             lowPoints.Add(point.location, point);
+            fit.addPoint(point);
             if(lowPoints.Count > 2)
             {
                 buildInterpolator();
@@ -157,9 +164,53 @@ namespace TLCCalc
             return 0.0;
         }
     }
-    public class LeastSquaresBaseline
+    public class QuadraticBaseline : Baseline
     {
+        public double[] spec;
+        public SortedList<int, Pt> lowPoints;
+        Polynomial p;
+        public int degree = 2;
+        public QuadraticBaseline(double[] spec)
+        {
+            lowPoints = new SortedList<int, Pt>();
+            this.spec = spec;
+        }
+        public QuadraticBaseline(double[] spec, int degree)
+        {
+            lowPoints = new SortedList<int, Pt>();
+
+            this.spec = spec;
+            this.degree = degree;
+        }
+        void buildInterpolator()
+        {
+            List<double> xvals = new List<double>();
+            List<double> yvals = new List<double>();
+
+            foreach (KeyValuePair<int, Pt> pair in lowPoints)
+            {
+                xvals.Add(pair.Key);
+                yvals.Add(spec[pair.Key]);
+            }
+            p = Polynomial.Fit(xvals.ToArray(), yvals.ToArray(), degree);
+
+        }
+        public double at(int x)
+        {
+            return p.Evaluate(x);
+        }
+        public void addPoint(Pt point)
+        {
+            lowPoints.Add(point.location, point);
+            if (lowPoints.Count >= 3)
+            {
+                buildInterpolator();
+            }
+        }
+
+
     }
+
     public class PeakDetector
     {
         public List<Peak> peaks;
@@ -372,7 +423,6 @@ namespace TLCCalc
         {
             int closestLeft = leftBound;
             int closestRight = rightBound;
-            bool closestFound = false;
             foreach(Peak c in peaks){
                 if (c.location < p.location && dist(closestLeft,p.location) > dist(c.location, p.location)){
                     closestLeft = c.location;
@@ -526,7 +576,8 @@ namespace TLCCalc
             this.peakNumThreshold = peakNumThreshold;
             lowKeypoints = new List<Peak>();
             keyPeaks = new List<Peak>();
-            baseline = new SplineBaseline(spectrum);
+            //baseline = new SplineBaseline(spectrum);
+            baseline = new QuadraticBaseline(spectrum);
             spec = spectrum;
             // Stage 1: Identify ALL local min and max points
             lowPoints = getLocalMins();
